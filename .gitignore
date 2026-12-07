@@ -1,0 +1,15 @@
+# The planner, OpenFHE and the release binary come from the signed
+# tarball (fetch_release.sh); build outputs come from build_auditable.sh.
+/lib/
+/deps/
+/skytale
+/skytale.sha256
+/skytale_auditable
+/VERSION
+/BASE_IMAGE
+/MACOS_TOOLCHAIN
+/deps_recipe.sh
+/fetch_dep.sh
+/deps.lock
+/.objects
+*.o

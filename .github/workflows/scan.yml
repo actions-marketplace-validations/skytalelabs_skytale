@@ -1,0 +1,17 @@
+# Runs the action from this checkout on every push to main and every pull
+# request, so Skytale searches its own source.
+name: Scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          api-key: ${{ secrets.SKYTALE_API_KEY }}

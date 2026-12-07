@@ -1,0 +1,117 @@
+name: Skytale
+description: >-
+  Search the dependencies a pull request adds and scan the source it adds,
+  encrypted on the runner, and mark each finding on the line that adds it.
+  Runs on GitHub Actions, Gitea Actions and Forgejo Actions.
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  api-key:
+    description: >-
+      Your Skytale API key, from the api_key= line of
+      ~/.skytale/config after you install Skytale
+      (see the README). Keep it in a secret.
+    required: true
+  scope:
+    description: >-
+      changed: only the pins the change adds (needs base). all: every
+      manifest in the repository. Default: changed when there is a base,
+      otherwise all.
+    default: ''
+  base:
+    description: >-
+      The commit the change is judged against. Default: the pull request's
+      base, or the commit before a push.
+    default: ${{ github.event.pull_request.base.sha || github.event.before }}
+  fail-on:
+    description: >-
+      Fail the step when a pin is affected: any (default), high (high or
+      critical), critical, exploited (known exploited, or exploitation
+      reported active), or never.
+    default: any
+  findings-file:
+    description: >-
+      A path in the checkout to write the findings to as Markdown, for a
+      coding agent that reads the repository (such as Lovable's). Removed
+      when the run finds nothing. Default: no file.
+    default: ''
+  home:
+    description: >-
+      Where Skytale keeps its keys and settings. Default:
+      ~/.skytale-ci. Cached between jobs, so a hosted runner
+      downloads Skytale and makes its keys once, not on every run.
+    default: ''
+
+outputs:
+  affected:
+    description: The number of affected pins.
+    value: ${{ steps.search.outputs.affected }}
+  exploited:
+    description: The number of affected pins with a known-exploited advisory.
+    value: ${{ steps.search.outputs.exploited }}
+  scan-findings:
+    description: >-
+      The number of source-scan findings on the change's own lines
+      (dangerous calls, affected imports, vulnerable library code,
+      secret candidates).
+      Advisory: these never fail the step.
+    value: ${{ steps.search.outputs.scan_findings }}
+
+runs:
+  using: composite
+  steps:
+    - name: Name the cache
+      id: cache
+      shell: bash
+      env:
+        SKYTALE_API_KEY: ${{ inputs.api-key }}
+        SKYTALE_ACTION_HOME: ${{ inputs.home }}
+        SKYTALE_ACTION_RUNNER: ${{ runner.os }}-${{ runner.arch }}
+      run: bash "$GITHUB_ACTION_PATH/ci/cache_key.sh"
+    # The key never matches, so the newest home under the prefix is restored
+    # and the save below names it by the version it then holds.
+    - name: Restore Skytale and its keys
+      id: restore
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.cache.outputs.home }}
+        key: ${{ steps.cache.outputs.prefix }}${{ github.run_id }}
+        restore-keys: ${{ steps.cache.outputs.prefix }}
+    - name: Install Skytale
+      id: install
+      shell: bash
+      env:
+        SKYTALE_ACTION_HOME: ${{ steps.cache.outputs.home }}
+      run: bash "$GITHUB_ACTION_PATH/ci/install.sh"
+    - name: Search the dependencies and scan the change
+      id: search
+      shell: bash
+      env:
+        SKYTALE_API_KEY: ${{ inputs.api-key }}
+        SKYTALE_HOME: ${{ steps.install.outputs.home }}
+        SKYTALE_NO_UPDATE: '1'
+        SKYTALE_ACTION_BIN: ${{ steps.install.outputs.bin }}
+        SKYTALE_ACTION_SCOPE: ${{ inputs.scope }}
+        SKYTALE_ACTION_BASE: ${{ inputs.base }}
+        SKYTALE_ACTION_FAIL_ON: ${{ inputs.fail-on }}
+        SKYTALE_ACTION_FINDINGS_FILE: ${{ inputs.findings-file }}
+      run: node "$GITHUB_ACTION_PATH/ci/search.mjs"
+    # The key file is wrapped under the id in data/device_id, an HMAC of the
+    # API key, so caching the two together would make the cache alone enough
+    # to unwrap. The search writes the id again on every run.
+    - name: Drop the key file's wrapping id before the cache is saved
+      if: ${{ always() && steps.install.outcome == 'success' }}
+      shell: bash
+      env:
+        SKYTALE_ACTION_INSTALL_HOME: ${{ steps.install.outputs.home }}
+      run: rm -f "$SKYTALE_ACTION_INSTALL_HOME/data/device_id"
+    # Saved after the search, findings or not, unless the restored home already
+    # held this version: then its binary and keys are the ones just used.
+    - name: Save Skytale and its keys
+      if: ${{ always() && steps.install.outcome == 'success' && steps.restore.outputs.cache-matched-key != format('{0}{1}', steps.cache.outputs.prefix, steps.install.outputs.version) }}
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.cache.outputs.home }}
+        key: ${{ steps.cache.outputs.prefix }}${{ steps.install.outputs.version }}

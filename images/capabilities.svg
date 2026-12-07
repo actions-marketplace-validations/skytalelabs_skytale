@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="770" viewBox="0 0 840 770" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<g transform="translate(0,2)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#2E8FD8" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#2E8FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Search every lockfile</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#2E8FD8">&quot;Search this project before I open the</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#2E8FD8">PR.&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">Every manifest, lockfile and SBOM in the</text>
+<text x="18" y="133" font-size="12" fill="#57606a">repo, each vulnerable pin with its</text>
+<text x="18" y="149" font-size="12" fill="#57606a">advisory, severity and fixed version.</text>
+</g>
+<g transform="translate(286,2)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#1F9E98" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#1F9E98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Blast radius reports</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#1F9E98">&quot;Which of our services are exposed to</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#1F9E98">CVE-2025-7783?&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">Which services, repositories or teams are</text>
+<text x="18" y="133" font-size="12" fill="#57606a">exposed to one advisory, and through what.</text>
+<text x="18" y="149" font-size="12" fill="#57606a">Joined on your machine.</text>
+</g>
+<g transform="translate(572,2)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#3FCFA6" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#3FCFA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v12M18 15V9a3 3 0 0 0-3-3h-3"/></g>
+<text x="66" y="33" font-size="15" font-weight="700" fill="#171717">CI gate on every pull</text>
+<text x="66" y="51" font-size="15" font-weight="700" fill="#171717">request</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#3FCFA6">&quot;Fail CI if a pull request adds a</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#3FCFA6">vulnerable dependency.&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">Searches only the pins a change adds,</text>
+<text x="18" y="133" font-size="12" fill="#57606a">comments on the line, and fails on the bar</text>
+<text x="18" y="149" font-size="12" fill="#57606a">you set.</text>
+</g>
+<g transform="translate(0,198)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#2E8FD8" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#2E8FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Upgrade pull requests</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#2E8FD8">&quot;Open upgrade PRs for everything</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#2E8FD8">vulnerable.&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">One PR per vulnerable package, bumped with</text>
+<text x="18" y="133" font-size="12" fill="#57606a">its own package manager and searched again</text>
+<text x="18" y="149" font-size="12" fill="#57606a">before it opens.</text>
+</g>
+<g transform="translate(286,198)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#1F9E98" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#1F9E98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Depth checking</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#1F9E98">&quot;Check what our dependencies depend</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#1F9E98">on, three levels down.&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">Walks the dependencies of your</text>
+<text x="18" y="133" font-size="12" fill="#57606a">dependencies as deep as you ask.</text>
+</g>
+<g transform="translate(572,198)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#3FCFA6" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#3FCFA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v6M8 12a4 4 0 0 1 8 0v3M5 12a7 7 0 0 1 14 0v2M9 20c.5-1 1-2 1-4"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Source fingerprinting</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#3FCFA6">&quot;Check this file for known vulnerable</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#3FCFA6">code.&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">Vendored or copied code matched against</text>
+<text x="18" y="133" font-size="12" fill="#57606a">known vulnerable library code, with no</text>
+<text x="18" y="149" font-size="12" fill="#57606a">import to go on.</text>
+</g>
+<g transform="translate(0,394)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#2E8FD8" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#2E8FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 11l9-4M7.5 13l9 4"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Reachability</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#2E8FD8">&quot;Which of these findings can our code</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#2E8FD8">actually reach?&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">An advisory whose functions your code</text>
+<text x="18" y="133" font-size="12" fill="#57606a">never calls is marked unreachable and</text>
+<text x="18" y="149" font-size="12" fill="#57606a">ranked below the ones that matter.</text>
+</g>
+<g transform="translate(286,394)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#1F9E98" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#1F9E98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Triage by exploitation</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#1F9E98">&quot;What should I fix first?&quot;</text>
+<text x="18" y="100" font-size="12" fill="#57606a">Malware first, then known exploited, then</text>
+<text x="18" y="116" font-size="12" fill="#57606a">public exploits, then severity.</text>
+</g>
+<g transform="translate(572,394)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#3FCFA6" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#3FCFA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></g>
+<text x="66" y="33" font-size="15" font-weight="700" fill="#171717">Malicious package</text>
+<text x="66" y="51" font-size="15" font-weight="700" fill="#171717">detection</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#3FCFA6">&quot;Is anything in this lockfile known</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#3FCFA6">malware?&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">A package published as malware is flagged</text>
+<text x="18" y="133" font-size="12" fill="#57606a">first and on its own: remove it today.</text>
+</g>
+<g transform="translate(0,590)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#2E8FD8" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#2E8FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></g>
+<text x="66" y="33" font-size="15" font-weight="700" fill="#171717">Verifiable index</text>
+<text x="66" y="51" font-size="15" font-weight="700" fill="#171717">snapshots</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#2E8FD8">&quot;Which advisory snapshot did this</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#2E8FD8">search run against?&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">Every search names the index snapshot it</text>
+<text x="18" y="133" font-size="12" fill="#57606a">ran against, so a report is traceable to</text>
+<text x="18" y="149" font-size="12" fill="#57606a">one dataset.</text>
+</g>
+<g transform="translate(286,590)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#1F9E98" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#1F9E98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Exploitation signals</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#1F9E98">&quot;Which of these findings are being</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#1F9E98">exploited in the wild?&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">Each finding carries its exploitation</text>
+<text x="18" y="133" font-size="12" fill="#57606a">signals beside the advisory and public</text>
+<text x="18" y="149" font-size="12" fill="#57606a">proof-of-concept code.</text>
+</g>
+<g transform="translate(572,590)"><rect x="0.5" y="0.5" width="267" height="177" fill="#ffffff" stroke="#000000" stroke-opacity="0.1"/>
+<rect x="18" y="18" width="36" height="36" fill="#3FCFA6" fill-opacity="0.14"/><g transform="translate(24,24)" fill="none" stroke="#3FCFA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g>
+<text x="66" y="41" font-size="15" font-weight="700" fill="#171717">Secret protection</text>
+<text x="18" y="78" font-size="12.5" font-style="italic" fill="#3FCFA6">&quot;Scan this diff for leaked secrets</text>
+<text x="18" y="95" font-size="12.5" font-style="italic" fill="#3FCFA6">before I push.&quot;</text>
+<text x="18" y="117" font-size="12" fill="#57606a">API keys, tokens and private keys caught</text>
+<text x="18" y="133" font-size="12" fill="#57606a">in your files before they leave your</text>
+<text x="18" y="149" font-size="12" fill="#57606a">machine.</text>
+</g>
+</svg>
