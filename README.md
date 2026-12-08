@@ -257,8 +257,8 @@ openssl dgst -sha384 -verify ci/release.pub \
 > leaked along the way? Is it being used to train models to someone
 > else's benefit? Are you now in the weights?
 >
-> **Skytale exists to close this gap. We can't see what you searched
-> for, and we don't know what we gave you.**
+> **Skytale exists to close this gap. We couldn't look even if we wanted
+> to.**
 >
 > There is no longer any reason to take risks, and you don't need to
 > trade off privacy or security against utility.
