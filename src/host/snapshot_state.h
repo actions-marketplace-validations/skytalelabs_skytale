@@ -1,4 +1,4 @@
-/* The server's snapshot as last fetched: its hash, the warmup's sha256 and
+/* The server's snapshot as last fetched: its hash, the warmup's sha384 and
  * size, the id, provenance, and the warmup's AES key (memory only). Copies
  * go through the lock so a concurrent update cannot tear the hash. */
 #ifndef SNAPSHOT_STATE_H
@@ -15,7 +15,7 @@
 
 typedef struct {
     char hash[SNAPSHOT_HASH_LEN + 1];
-    char warmup_sha256[SNAPSHOT_HASH_LEN + 1];
+    char warmup_sha384[SNAPSHOT_HASH_LEN + 1];
     /* The published warmup size, 0 when unpublished. The egress refuses a
      * Range offset above it, so a longer partial download restarts. */
     long long warmup_size;
@@ -35,7 +35,7 @@ typedef struct {
 } SnapshotProvenance;
 
 /* Parses a /snapshot body with the same parser the egress uses. 0 with both
- * hashes filled, -1 when either is missing or not 64 hex; invalid optional
+ * hashes filled, -1 when either is missing or not 96 hex; invalid optional
  * fields are left empty. */
 int snapshot_info_parse(const char *body, size_t len, SnapshotInfo *out);
 
@@ -53,7 +53,7 @@ void snapshot_state_set(SnapshotState *s, const SnapshotInfo *info);
 int snapshot_state_short_copy(SnapshotState *s, char out[SNAPSHOT_SHORT_LEN + 1]);
 int snapshot_state_hash_copy(SnapshotState *s, char out[SNAPSHOT_HASH_LEN + 1]);
 int snapshot_state_id_copy(SnapshotState *s, char *out, size_t out_len);
-void snapshot_state_warmup_sha256_copy(SnapshotState *s, char out[SNAPSHOT_HASH_LEN + 1]);
+void snapshot_state_warmup_sha384_copy(SnapshotState *s, char out[SNAPSHOT_HASH_LEN + 1]);
 /* The published warmup byte count, 0 when no snapshot published one. */
 long long snapshot_state_warmup_size(SnapshotState *s);
 /* 1 with the key copied out when the last /snapshot carried one, else 0. */

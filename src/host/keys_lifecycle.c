@@ -27,9 +27,9 @@
 void keys_lifecycle_hash_hex(const uint8_t *body, size_t len,
                              char out[KEYS_HASH_HEX_LEN + 1]) {
     static const char hex[] = "0123456789abcdef";
-    unsigned char digest[32];
+    unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int digest_len = 0;
-    EVP_Digest(body, len, digest, &digest_len, EVP_sha256(), NULL);
+    EVP_Digest(body, len, digest, &digest_len, EVP_sha384(), NULL);
     for (size_t i = 0; i < KEYS_HASH_HEX_LEN / 2; i++) {
         out[2 * i] = hex[digest[i] >> 4];
         out[(2 * i) + 1] = hex[digest[i] & 0xf];

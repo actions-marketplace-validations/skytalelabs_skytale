@@ -58,7 +58,7 @@ export function judgedFrom(base) {
 /** The key file's wrapping id, derived from the API key so a cached home opens only
  * where the secret is. action.yml deletes it before the cache is saved. */
 export const deviceIdFor = (apiKey) =>
-  createHmac("sha256", apiKey).update("skytale-ci device id").digest("hex");
+  createHmac("sha384", apiKey).update("skytale-ci device id").digest("hex");
 
 export function bindHome(home, apiKey) {
   const dir = join(home, "data");

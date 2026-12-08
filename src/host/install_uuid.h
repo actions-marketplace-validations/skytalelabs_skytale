@@ -16,7 +16,7 @@ typedef struct {
     InstallUuidEntropy entropy;
 } InstallUuid;
 
-/* Hex digits of sha256(api key) that name the key's uuid file. */
+/* Hex digits of sha384(api key) that name the key's uuid file. */
 #define INSTALL_UUID_KEY_TAG_HEX 16
 
 /* The uuid file of `api_key` ("" for none) under `data_dir`. */

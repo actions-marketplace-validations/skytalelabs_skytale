@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "snapshot_body.h"
 #include "usage_headers.h"
 
 /* The most response bytes buffered per endpoint, so a reply cannot exhaust
@@ -34,8 +35,8 @@ typedef struct {
     int too_large;
     /* A 200 whose X-Server-Snapshot-Hash differs from snapshot_expect is
      * reported as 409. */
-    char snapshot_expect[65];
-    char snapshot_stamp[65];
+    char snapshot_expect[SNAPSHOT_HASH_LEN + 1];
+    char snapshot_stamp[SNAPSHOT_HASH_LEN + 1];
     /* Retry-After delta-seconds, clamped; 0 when absent or an HTTP-date. */
     long retry_after_s;
     UsageHeaders usage;
@@ -77,7 +78,7 @@ typedef struct {
      * before writing. Returning < len aborts the transfer. */
     size_t (*write_sink)(void *ctx, const uint8_t *ptr, size_t len, long http_code);
     void *write_ctx;
-    /* The 64-hex snapshot expected, or NULL. */
+    /* The 96-hex snapshot expected, or NULL. */
     const char *snapshot_expect;
 } EgressRequest;
 
@@ -128,7 +129,7 @@ typedef struct {
  * no caller can substitute other bytes. */
 typedef struct {
     char snap_id[64];
-    char keys_hash[64];        /* SHA256(key upload)[:16] */
+    char keys_hash[64];        /* SHA384(key upload)[:16] */
     char keys_hash_path[600];  /* where egress persists the above */
     /* The ceiling for a Range offset; 0 until the server publishes one. */
     long long warmup_size;

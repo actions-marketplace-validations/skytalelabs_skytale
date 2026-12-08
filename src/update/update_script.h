@@ -1,5 +1,5 @@
 /*
- * The self-update script the client writes and runs: download, sha256 and
+ * The self-update script the client writes and runs: download, sha384 and
  * signature check, version gate, startup check, install. The release base
  * and signing key are parameters. The script uses curl; this header has no
  * network symbols.
@@ -14,30 +14,30 @@
 #include "update_spec_policy.h"
 
 
-/* Refuse a tarball that does not match the published sha256. The checksum
+/* Refuse a tarball that does not match the published sha384. The checksum
  * goes to a file so curl's own exit status is checked. */
 #define SKYTALE_UPDATE_FETCH \
     "curl -fsSL \"$URL\" -o \"$DL\"\n" \
-    "curl -fsSL \"$URL.sha256\" -o \"$DL.sha256\" || { rm -f \"$DL\"; exit 1; }\n" \
-    "[ -s \"$DL.sha256\" ] || { rm -f \"$DL\" \"$DL.sha256\"; exit 1; }\n" \
-    "SHA=$(awk '{print $1}' \"$DL.sha256\")\n" \
-    "[ -n \"$SHA\" ] || { rm -f \"$DL\" \"$DL.sha256\"; exit 1; }\n" \
-    "ACTUAL=$(shasum -a 256 \"$DL\" 2>/dev/null | awk '{print $1}' || sha256sum \"$DL\" | awk '{print $1}')\n" \
-    "[ -n \"$ACTUAL\" ] || { rm -f \"$DL\" \"$DL.sha256\"; exit 1; }\n" \
-    "[ \"$ACTUAL\" = \"$SHA\" ] || { rm -f \"$DL\" \"$DL.sha256\"; exit 1; }\n" \
-    "rm -f \"$DL.sha256\"\n"
+    "curl -fsSL \"$URL.sha384\" -o \"$DL.sha384\" || { rm -f \"$DL\"; exit 1; }\n" \
+    "[ -s \"$DL.sha384\" ] || { rm -f \"$DL\" \"$DL.sha384\"; exit 1; }\n" \
+    "SHA=$(awk '{print $1}' \"$DL.sha384\")\n" \
+    "[ -n \"$SHA\" ] || { rm -f \"$DL\" \"$DL.sha384\"; exit 1; }\n" \
+    "ACTUAL=$(shasum -a 384 \"$DL\" 2>/dev/null | awk '{print $1}' || sha384sum \"$DL\" | awk '{print $1}')\n" \
+    "[ -n \"$ACTUAL\" ] || { rm -f \"$DL\" \"$DL.sha384\"; exit 1; }\n" \
+    "[ \"$ACTUAL\" = \"$SHA\" ] || { rm -f \"$DL\" \"$DL.sha384\"; exit 1; }\n" \
+    "rm -f \"$DL.sha384\"\n"
 
 /* Verify the tarball against the compiled-in release key (release_pubkey.h),
- * since the sha256 shares the tarball's host. Fails closed without
+ * since the sha384 shares the tarball's host. Fails closed without
  * openssl(1). The %s is the PEM, ending in a newline. */
 #define SKYTALE_UPDATE_VERIFY \
     "command -v openssl >/dev/null 2>&1 || { log 'no openssl: cannot verify the release'; rm -f \"$DL\"; exit 1; }\n" \
     "cat > \"$DL.pub\" <<'SKYTALE_RELEASE_PUBKEY'\n" \
     "%s" \
     "SKYTALE_RELEASE_PUBKEY\n" \
-    "curl -fsSL \"$URL.sig\" -o \"$DL.sig\" || { log 'no signature published'; rm -f \"$DL\" \"$DL.sig\" \"$DL.pub\"; exit 1; }\n" \
+    "curl -fsSL \"$URL.sig384\" -o \"$DL.sig\" || { log 'no signature published'; rm -f \"$DL\" \"$DL.sig\" \"$DL.pub\"; exit 1; }\n" \
     "[ -s \"$DL.sig\" ] || { log 'empty signature'; rm -f \"$DL\" \"$DL.sig\" \"$DL.pub\"; exit 1; }\n" \
-    "openssl dgst -sha256 -verify \"$DL.pub\" -signature \"$DL.sig\" \"$DL\" >/dev/null 2>&1 || { log 'signature does not match the release key'; rm -f \"$DL\" \"$DL.sig\" \"$DL.pub\"; exit 1; }\n" \
+    "openssl dgst -sha384 -verify \"$DL.pub\" -signature \"$DL.sig\" \"$DL\" >/dev/null 2>&1 || { log 'signature does not match the release key'; rm -f \"$DL\" \"$DL.sig\" \"$DL.pub\"; exit 1; }\n" \
     "rm -f \"$DL.sig\" \"$DL.pub\"\n"
 
 /* The second signature, ML-DSA-87 (CNSA 2.0, release_mldsa_pubkey.h),

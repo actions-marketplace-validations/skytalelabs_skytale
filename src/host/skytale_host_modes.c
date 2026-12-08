@@ -15,7 +15,7 @@
 #include "warmup_fetch.h"
 
 int skytale_run_setup(const char *user) {
-    char device_id[65];
+    char device_id[DEVICE_ID_HEX_LEN + 1];
     device_id_compute(device_id, machine_id_read, user);
     printf("%s\n", device_id);
     return 0;

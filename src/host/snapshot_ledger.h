@@ -32,7 +32,7 @@ typedef struct {
  * server-supplied id is not a valid record name. */
 void snapshot_ledger_url(const char *snapshot_id, int sig, char *out, size_t out_len);
 
-/* 1 when `doc->sig` is an RSA/SHA-256 signature over `doc->record` under
+/* 1 when `doc->sig` is an RSA/SHA-384 signature over `doc->record` under
  * the PEM public key `pem`. */
 int snapshot_ledger_signature_ok(const SnapshotLedgerDoc *doc, const char *pem);
 

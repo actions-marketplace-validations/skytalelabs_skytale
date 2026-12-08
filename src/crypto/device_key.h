@@ -1,6 +1,6 @@
 /*
  * At-rest encryption of the FHE private context (the secret key): AES-256-GCM
- * under a PBKDF2-HMAC-SHA256 key, random salt and IV per write. See SECURITY.md.
+ * under a PBKDF2-HMAC-SHA384 key, random salt and IV per write. See SECURITY.md.
  */
 
 #pragma once
@@ -31,10 +31,11 @@
 
 namespace device_key {
 
-// v3: [magic:4][version:1][mode:1][salt:16][iv:12][tag:16][ciphertext:N]. Any other
-// version, the v2 files of older releases included, reads as CORRUPTED.
+// v4: [magic:4][version:1][mode:1][salt:16][iv:12][tag:16][ciphertext:N]. v3 reads as
+// SUPERSEDED (same layout, SHA-256 derivation); any other version as CORRUPTED.
 static constexpr uint8_t MAGIC[4] = {'S', 'K', 'E', 'K'};  // Skytale Encrypted Key
-static constexpr uint8_t FORMAT_VERSION = 3;
+static constexpr uint8_t FORMAT_VERSION = 4;
+static constexpr uint8_t SUPERSEDED_VERSION = 3;
 static constexpr size_t SALT_LEN = 16;
 static constexpr size_t IV_LEN = 12;   // GCM standard
 static constexpr size_t TAG_LEN = 16;  // GCM tag
@@ -42,13 +43,13 @@ static constexpr size_t FIELDS_LEN = SALT_LEN + IV_LEN + TAG_LEN;
 static constexpr size_t HEADER_LEN = 4 + 1 + 1 + FIELDS_LEN;   // 50 bytes
 static constexpr int PBKDF2_ITERATIONS = 100000;
 static constexpr size_t KEY_LEN = 32;  // AES-256
-static constexpr size_t MIX_LEN = 32;  // HMAC-SHA256 output
+static constexpr size_t MIX_LEN = 48;  // HMAC-SHA384 output
 
-// Which inputs produced the file's key (byte 5 in v3). DEVICE_ONLY stops a copied
+// Which inputs produced the file's key (byte 5). DEVICE_ONLY stops a copied
 // file decrypting elsewhere; only its 0600 mode guards against a local reader.
 enum class KeyMode : uint8_t {
     DEVICE_ONLY = 0,  // device id alone, used when no keystore answers
-    KEYSTORE = 1,     // HMAC-SHA256(keystore secret, device id)
+    KEYSTORE = 1,     // HMAC-SHA384(keystore secret, device id)
 };
 
 enum class DecryptResult {
@@ -56,6 +57,8 @@ enum class DecryptResult {
     WRONG_DEVICE,      // GCM tag failed: wrong key inputs or tampered bytes
     CORRUPTED,         // unknown version or mode, or a short header
     LEGACY_PLAINTEXT,  // unencrypted file
+    // Written by a release that derived its key with SHA-256: regenerate.
+    SUPERSEDED,
     // The keystore answered without our secret: unrecoverable, regenerate.
     KEYSTORE_SECRET_LOST,
     // No keystore answered. Transient, so the caller must not delete the file.
@@ -157,7 +160,7 @@ inline std::string getDeviceId(const std::string& fallbackPath = "",
 inline void stretch(const char* secret, size_t len, const uint8_t* salt,
                     uint8_t* keyOut) {
     if (PKCS5_PBKDF2_HMAC(secret, static_cast<int>(len), salt, SALT_LEN,
-                          PBKDF2_ITERATIONS, EVP_sha256(), KEY_LEN,
+                          PBKDF2_ITERATIONS, EVP_sha384(), KEY_LEN,
                           keyOut) != 1) {
         throw std::runtime_error("PBKDF2 key derivation failed");
     }
@@ -174,7 +177,7 @@ inline void deriveKey(const std::string& deviceId,
     }
     uint8_t mixed[MIX_LEN];
     unsigned int mixedLen = 0;
-    if (!HMAC(EVP_sha256(), secretHex.data(),
+    if (!HMAC(EVP_sha384(), secretHex.data(),
               static_cast<int>(secretHex.size()),
               reinterpret_cast<const uint8_t*>(deviceId.data()),
               deviceId.size(), mixed, &mixedLen) ||
@@ -373,6 +376,8 @@ inline DecryptResult PrivateContextCipher::decrypt(const std::string& blob,
     out.clear();
     if (!isEncrypted(blob)) return DecryptResult::LEGACY_PLAINTEXT;
 
+    if (static_cast<uint8_t>(blob[sizeof(MAGIC)]) == SUPERSEDED_VERSION)
+        return DecryptResult::SUPERSEDED;
     BlobHeader header;
     if (!parseHeader(blob, header)) return DecryptResult::CORRUPTED;
 

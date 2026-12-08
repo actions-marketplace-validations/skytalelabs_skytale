@@ -3,7 +3,7 @@
 /lib/
 /deps/
 /skytale
-/skytale.sha256
+/skytale.sha384
 /skytale_auditable
 /VERSION
 /BASE_IMAGE

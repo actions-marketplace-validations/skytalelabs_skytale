@@ -11,7 +11,7 @@
 #include "snapshot_body.h"
 
 /* Room for any string member the check compares: ids, hashes, provenance. */
-#define LEDGER_FIELD_CAP 96
+#define LEDGER_FIELD_CAP 128
 
 /* The sentence, defined once for all three readouts. */
 #define LEDGER_MISS \
@@ -38,7 +38,7 @@ int snapshot_ledger_signature_ok(const SnapshotLedgerDoc *doc, const char *pem) 
     BIO_free(bio);
     if (!key) return 0;
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();
-    int ok = EVP_DigestVerifyInit(ctx, NULL, EVP_sha256(), NULL, key) == 1 &&
+    int ok = EVP_DigestVerifyInit(ctx, NULL, EVP_sha384(), NULL, key) == 1 &&
              EVP_DigestVerify(ctx, doc->sig, doc->sig_len,
                               (const unsigned char *)doc->record, doc->record_len) == 1;
     EVP_MD_CTX_free(ctx);

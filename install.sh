@@ -112,7 +112,7 @@ gbuAxJwL8MmdY+B8LTpuUuJe4Q/umOr5FWcjF7mWK+yN5TeLPmQCnXcnjiKdO3G3
 /jYwFVV09MVXeNgQXXATr3cCAwEAAQ==
 -----END PUBLIC KEY-----'
 
-# Fetch a small proof file (.sha256, .sig) with whatever downloader
+# Fetch a small proof file (.sha384, .sig384) with whatever downloader
 # this machine has, to a FILE so the downloader's exit status is the
 # verdict. Non-zero for a 404, a dropped connection or an empty body.
 fetch_sidecar() {
@@ -132,7 +132,7 @@ fetch_sidecar() {
 # self-updater runs before it replaces the binary
 # (update_script.h).
 #
-# The .sha256 is fetched from the same host as the tarball, so the two
+# The .sha384 is fetched from the same host as the tarball, so the two
 # share one point of trust: whoever can publish a trojaned tarball can
 # publish a digest that matches it. The signature is the out-of-band
 # half. Fail closed on a machine with no openssl(1): an unverifiable
@@ -156,7 +156,7 @@ verify_release_signature() {
         keyfile="$tarball.pub"
         printf '%s\n' "$RELEASE_PUBKEY_PEM" > "$keyfile"
     fi
-    openssl dgst -sha256 -verify "$keyfile" -signature "$sig" "$tarball" >/dev/null 2>&1 || status=1
+    openssl dgst -sha384 -verify "$keyfile" -signature "$sig" "$tarball" >/dev/null 2>&1 || status=1
     rm -f "$tarball.pub"
     if [ "$status" -ne 0 ]; then
         echo "Error: release signature does not match the Skytale release key" >&2
@@ -745,8 +745,8 @@ if [ "$SKIP_DOWNLOAD" -eq 0 ]; then
     CACHE_BUST=""
     [ -n "$REMOTE_VERSION" ] && CACHE_BUST="?v=$REMOTE_VERSION"
     TARBALL_URL="$BASE_URL/$PRODUCT-${PLATFORM}.tar.gz${CACHE_BUST}"
-    SHA256_URL="$BASE_URL/$PRODUCT-${PLATFORM}.tar.gz.sha256${CACHE_BUST}"
-    SIG_URL="$BASE_URL/$PRODUCT-${PLATFORM}.tar.gz.sig${CACHE_BUST}"
+    SHA384_URL="$BASE_URL/$PRODUCT-${PLATFORM}.tar.gz.sha384${CACHE_BUST}"
+    SIG_URL="$BASE_URL/$PRODUCT-${PLATFORM}.tar.gz.sig384${CACHE_BUST}"
 
     # The tarball is the slowest step, so on a TTY it is fetched with the
     # downloader's own progress bar. Non-TTY installs stay silent.
@@ -781,19 +781,19 @@ if [ "$SKIP_DOWNLOAD" -eq 0 ]; then
         exit 1
     fi
 
-    # sha256 verify is MANDATORY: a failed .sha256 fetch is fatal, so the
+    # sha384 verify is MANDATORY: a failed .sha384 fetch is fatal, so the
     # tarball is only extracted with a verified hash.
-    if ! fetch_sidecar "$SHA256_URL" "$DLDIR/expected.sha256"; then
-        echo "Error: failed to fetch $SHA256_URL (cannot verify download integrity)" >&2
+    if ! fetch_sidecar "$SHA384_URL" "$DLDIR/expected.sha384"; then
+        echo "Error: failed to fetch $SHA384_URL (cannot verify download integrity)" >&2
         exit 1
     fi
-    EXPECTED="$(awk '{print $1}' "$DLDIR/expected.sha256")"
+    EXPECTED="$(awk '{print $1}' "$DLDIR/expected.sha384")"
     if command -v shasum &>/dev/null; then
-        ACTUAL="$(shasum -a 256 "$DLDIR/skytale.tar.gz" | awk '{print $1}')"
-    elif command -v sha256sum &>/dev/null; then
-        ACTUAL="$(sha256sum "$DLDIR/skytale.tar.gz" | awk '{print $1}')"
+        ACTUAL="$(shasum -a 384 "$DLDIR/skytale.tar.gz" | awk '{print $1}')"
+    elif command -v sha384sum &>/dev/null; then
+        ACTUAL="$(sha384sum "$DLDIR/skytale.tar.gz" | awk '{print $1}')"
     else
-        echo "Error: neither shasum nor sha256sum available (cannot verify download)" >&2
+        echo "Error: neither shasum nor sha384sum available (cannot verify download)" >&2
         exit 1
     fi
     if [ "$ACTUAL" != "$EXPECTED" ]; then
@@ -803,7 +803,7 @@ if [ "$SKIP_DOWNLOAD" -eq 0 ]; then
         exit 1
     fi
 
-    # Signature verify is MANDATORY, and it is the half the sha256 cannot
+    # Signature verify is MANDATORY, and it is the half the sha384 cannot
     # do: the digest comes off the same host as the tarball.
     if ! fetch_sidecar "$SIG_URL" "$DLDIR/skytale.tar.gz.sig"; then
         echo "Error: failed to fetch $SIG_URL (cannot verify the release signature)" >&2

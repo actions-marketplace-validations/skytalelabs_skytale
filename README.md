@@ -211,9 +211,9 @@ anything.
 
 ```bash
 curl -sO https://skytalelabs.com/releases/skytale-darwin-arm64.tar.gz
-curl -sO https://skytalelabs.com/releases/skytale-darwin-arm64.tar.gz.sig
-openssl dgst -sha256 -verify ci/release.pub \
-    -signature skytale-darwin-arm64.tar.gz.sig \
+curl -sO https://skytalelabs.com/releases/skytale-darwin-arm64.tar.gz.sig384
+openssl dgst -sha384 -verify ci/release.pub \
+    -signature skytale-darwin-arm64.tar.gz.sig384 \
     skytale-darwin-arm64.tar.gz
 # Expected: Verified OK
 ```

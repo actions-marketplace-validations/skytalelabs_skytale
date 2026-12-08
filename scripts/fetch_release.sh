@@ -17,7 +17,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 NAME="$PRODUCT-$PLATFORM.tar.gz"
 curl -fsSL "$BASE_URL/$NAME" -o "$TMP/$NAME"
-curl -fsSL "$BASE_URL/$NAME.sig" -o "$TMP/$NAME.sig"
+curl -fsSL "$BASE_URL/$NAME.sig384" -o "$TMP/$NAME.sig384"
 cat > "$TMP/release.pub" <<'PEM'
 -----BEGIN PUBLIC KEY-----
 MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEApxHARYmQho51Z9gEaqUX
@@ -34,12 +34,12 @@ gbuAxJwL8MmdY+B8LTpuUuJe4Q/umOr5FWcjF7mWK+yN5TeLPmQCnXcnjiKdO3G3
 /jYwFVV09MVXeNgQXXATr3cCAwEAAQ==
 -----END PUBLIC KEY-----
 PEM
-openssl dgst -sha256 -verify "$TMP/release.pub" -signature "$TMP/$NAME.sig" "$TMP/$NAME" >/dev/null \
+openssl dgst -sha384 -verify "$TMP/release.pub" -signature "$TMP/$NAME.sig384" "$TMP/$NAME" >/dev/null \
     || { echo "Signature check failed: this is not a Skytale release." >&2; exit 1; }
 echo "Signature OK: $NAME"
 
 tar xzf "$TMP/$NAME" -C "$TMP"
-RELEASE="$(dirname "$(find "$TMP" -maxdepth 2 -name "$PRODUCT.sha256" | head -1)")"
+RELEASE="$(dirname "$(find "$TMP" -maxdepth 2 -name "$PRODUCT.sha384" | head -1)")"
 DIFF="$(diff -r "$RELEASE/src" "$DIR/src" || true)"
 if [ -n "$DIFF" ]; then
     echo "$DIFF" >&2
@@ -53,7 +53,7 @@ rm -rf "${DIR:?}/lib" "${DIR:?}/deps"
 cp -R "$RELEASE/lib" "$RELEASE/deps" "$DIR/"
 # BASE_IMAGE comes from the release: it pins the toolchain image that release's
 # binary was linked in.
-cp "$RELEASE/$PRODUCT" "$RELEASE/$PRODUCT.sha256" "$RELEASE/VERSION" "$RELEASE/BASE_IMAGE" "$DIR/"
+cp "$RELEASE/$PRODUCT" "$RELEASE/$PRODUCT.sha384" "$RELEASE/VERSION" "$RELEASE/BASE_IMAGE" "$DIR/"
 # The recipe that produced this release's OpenFHE. deps_recipe.sh resolves the
 # other two from its own directory, so all three travel together.
 cp "$RELEASE/deps_recipe.sh" "$RELEASE/fetch_dep.sh" "$RELEASE/deps.lock" "$DIR/"

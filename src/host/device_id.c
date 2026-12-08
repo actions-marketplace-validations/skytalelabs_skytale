@@ -5,12 +5,13 @@
 
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
+#include <openssl/sha.h>
 
 const char *device_id_username(const char *user, const char *logname) {
     return user ? user : logname;
 }
 
-void device_id_compute(char out[65], DeviceIdMachineIdFn machine_id_fn,
+void device_id_compute(char out[DEVICE_ID_HEX_LEN + 1], DeviceIdMachineIdFn machine_id_fn,
                        const char *username) {
     /* "sky-dev-8f7a2c1e4b9d6053a7e1f284": a fixed domain separator, so the
      * fingerprint is reproducible. It is public by design. */
@@ -31,9 +32,9 @@ void device_id_compute(char out[65], DeviceIdMachineIdFn machine_id_fn,
         strncat(identity, username, sizeof(identity) - strlen(identity) - 1);
     }
 
-    unsigned char mac[32];
+    unsigned char mac[SHA384_DIGEST_LENGTH];
     unsigned int mac_len = 0;
-    HMAC(EVP_sha256(), k, sizeof(k),
+    HMAC(EVP_sha384(), k, sizeof(k),
          (unsigned char *)identity, strlen(identity), mac, &mac_len);
 
     static const char hex[] = "0123456789abcdef";

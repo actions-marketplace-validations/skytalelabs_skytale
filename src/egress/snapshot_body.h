@@ -1,7 +1,7 @@
 /* The one parser of a /snapshot reply, shared by the egress pins and the
  * client's snapshot state so both accept or reject a reply together. A
- * reply is accepted only when snapshot_hash and warmup_sha256 are exactly
- * 64 hex characters; no other field can make it acceptable.
+ * reply is accepted only when snapshot_sha384 and warmup_sha384 are exactly
+ * 96 hex characters; no other field can make it acceptable.
  */
 #ifndef SKYTALE_SNAPSHOT_BODY_H
 #define SKYTALE_SNAPSHOT_BODY_H
@@ -10,19 +10,21 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SNAPSHOT_HASH_LEN 64
+/* Hex digits of a SHA-384, and of the AES-256 warmup key. */
+#define SNAPSHOT_HASH_LEN 96
+#define SNAPSHOT_WARMUP_KEY_HEX 64
 #define SNAPSHOT_ID_CAP 48
 /* The longest id the published ledger admits. */
 #define SNAPSHOT_LEDGER_ID_MAX 63
 /* A longer `source` value reads as absent. */
 #define SNAPSHOT_SOURCE_CAP 48
 
-/* hash, warmup_sha256 and warmup_key point into the caller's body, are not
+/* hash, warmup_sha384 and warmup_key point into the caller's body, are not
  * NUL-terminated, and are valid only while the body is. */
 typedef struct {
     char id[SNAPSHOT_ID_CAP];   /* "" when absent or SNAPSHOT_ID_CAP or longer */
     const char *hash;
-    const char *warmup_sha256;
+    const char *warmup_sha384;
     const char *warmup_key;     /* NULL when the reply carries no key */
     long long warmup_size;      /* 0 when absent: no Range resume ceiling */
     /* Provenance of the data behind the index; "" when absent. */
@@ -38,9 +40,9 @@ static inline const char *snapshot_body_find(const char *hay, size_t hlen,
     return NULL;
 }
 
-/* The quoted value of `"<field>":"` when it is exactly 64 hex chars. */
-static inline const char *snapshot_body_hex64(const char *body, size_t len,
-                                              const char *field) {
+/* The quoted value of `"<field>":"` when it is exactly `digits` hex chars. */
+static inline const char *snapshot_body_hex(const char *body, size_t len,
+                                            const char *field, int digits) {
     char needle[64];
     (void)snprintf(needle, sizeof(needle), "\"%s\":\"", field);
     const char *p = snapshot_body_find(body, len, needle);
@@ -48,8 +50,8 @@ static inline const char *snapshot_body_hex64(const char *body, size_t len,
     p += strlen(needle);
     const char *end = body + len;
     const char *q = memchr(p, '"', (size_t)(end - p));
-    if (!q || (q - p) != SNAPSHOT_HASH_LEN) return NULL;
-    for (int i = 0; i < SNAPSHOT_HASH_LEN; i++) {
+    if (!q || (q - p) != digits) return NULL;
+    for (int i = 0; i < digits; i++) {
         char c = p[i];
         if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
             return NULL;
@@ -111,12 +113,12 @@ static inline long long snapshot_body_warmup_size(const char *body, size_t len) 
 /* 0 with *out filled, or -1 when the body is not a snapshot reply. */
 static inline int snapshot_body_parse(const char *body, size_t len,
                                       SnapshotBody *out) {
-    const char *hash = snapshot_body_hex64(body, len, "snapshot_hash");
-    const char *warmup = snapshot_body_hex64(body, len, "warmup_sha256");
+    const char *hash = snapshot_body_hex(body, len, "snapshot_sha384", SNAPSHOT_HASH_LEN);
+    const char *warmup = snapshot_body_hex(body, len, "warmup_sha384", SNAPSHOT_HASH_LEN);
     if (!hash || !warmup) return -1;
     out->hash = hash;
-    out->warmup_sha256 = warmup;
-    out->warmup_key = snapshot_body_hex64(body, len, "warmup_key");
+    out->warmup_sha384 = warmup;
+    out->warmup_key = snapshot_body_hex(body, len, "warmup_key", SNAPSHOT_WARMUP_KEY_HEX);
     out->warmup_size = snapshot_body_warmup_size(body, len);
     snapshot_body_id(body, len, out->id);
     snapshot_body_str(body, len, "content_digest", out->source_digest,

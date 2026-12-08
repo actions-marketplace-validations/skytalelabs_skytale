@@ -79,10 +79,10 @@ int egress_capture_adopt_keys_hash(EgressCapture *c, const char *hex) {
     return 1;
 }
 
-/* The first 16 bytes of SHA-256 of the key upload, as hex. */
+/* The first 16 bytes of SHA-384 of the key upload, as hex. */
 void egress_capture_keys_hash(EgressCapture *c, const uint8_t *body, size_t len) {
-    unsigned char d[SHA256_DIGEST_LENGTH];
-    SHA256(body, len, d);
+    unsigned char d[SHA384_DIGEST_LENGTH];
+    SHA384(body, len, d);
     for (size_t i = 0; i < 16; i++)
         (void)snprintf(c->keys_hash + i * 2, 3, "%02x", d[i]);
     if (!c->keys_hash_path[0]) return;

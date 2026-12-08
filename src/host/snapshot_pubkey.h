@@ -1,7 +1,7 @@
 /* The snapshot ledger's signing public key. It is compiled in and never
  * fetched, so a compromised site or TLS/DNS chain cannot forge a record.
  * It is a separate pair from the release key (release_pubkey.h) and cannot
- * sign a release. RSA + SHA-256 so stock openssl(1) and LibreSSL verify it. */
+ * sign a release. RSA + SHA-384 so stock openssl(1) and LibreSSL verify it. */
 #ifndef SKYTALE_SNAPSHOT_PUBKEY_H
 #define SKYTALE_SNAPSHOT_PUBKEY_H
 

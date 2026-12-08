@@ -1,5 +1,5 @@
 /* The computation key upload to /cache and the local key state behind it.
- * /hop names the upload by X-Keys-Hash, sha256(body)[:16] as 32 hex, taken
+ * /hop names the upload by X-Keys-Hash, sha384(body)[:16] as 32 hex, taken
  * from the exact bytes POSTed. Network, crypto and clock are injected. */
 #ifndef SKYTALE_KEYS_LIFECYCLE_H
 #define SKYTALE_KEYS_LIFECYCLE_H
@@ -71,7 +71,7 @@ typedef struct {
 #define KEY_UPLOAD_LABEL "key upload"
 #define KEY_UPLOAD_ATTEMPTS 2
 
-/* sha256(body)[:16] as 32 lowercase hex plus the terminator. */
+/* sha384(body)[:16] as 32 lowercase hex plus the terminator. */
 void keys_lifecycle_hash_hex(const uint8_t *body, size_t len,
                              char out[KEYS_HASH_HEX_LEN + 1]);
 

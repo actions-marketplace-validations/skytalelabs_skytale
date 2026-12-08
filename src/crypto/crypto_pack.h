@@ -17,8 +17,8 @@ namespace device_key {
 class PrivateContextCipher;
 }
 
-/* Regenerate: authenticated but unparseable, or its keystore secret is lost;
- * the file is deleted and keys regenerated. Unreadable files stay on disk. */
+/* Regenerate: unparseable, keystore secret lost, or a superseded format; the
+ * file is deleted and keys regenerated. Unreadable files stay on disk. */
 enum class LoadOutcome { Loaded, Regenerate, Unreadable };
 
 /* Load `path` into `priv` through `cipher`, re-wrapping the file when the

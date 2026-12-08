@@ -31,7 +31,7 @@ int egress_capture_pins_keys_hash(const EgressCapture *c, const char *hex);
  * (another local process uploaded keys); 0 leaves the pin unchanged. */
 int egress_capture_adopt_keys_hash(EgressCapture *c, const char *hex);
 
-/* Pin the keys-hash to SHA256(body)[:16] and persist it to the store. */
+/* Pin the keys-hash to SHA384(body)[:16] and persist it to the store. */
 void egress_capture_keys_hash(EgressCapture *c, const uint8_t *body, size_t len);
 
 /* Pin the snapshot id and warmup size from a /snapshot body that

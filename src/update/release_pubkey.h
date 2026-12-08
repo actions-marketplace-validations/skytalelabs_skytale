@@ -1,7 +1,7 @@
 /*
  * The release signing public key (RSA-4096), compiled in and never fetched,
  * so a compromised release host cannot produce a tarball the client accepts.
- * RSA + SHA-256 via `openssl dgst`, because macOS's LibreSSL openssl(1)
+ * RSA + SHA-384 via `openssl dgst`, because macOS's LibreSSL openssl(1)
  * cannot verify raw ed25519. The private key is not in this repository.
  */
 #ifndef SKYTALE_RELEASE_PUBKEY_H

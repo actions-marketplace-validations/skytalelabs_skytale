@@ -98,10 +98,11 @@ LoadOutcome load_private_context(
     /* The decrypted secret key is wiped on every exit, exceptions included. */
     WipedString wiped_plain(plaintext);
     auto result = cipher.decrypt(encrypted, plaintext);
-    /* Only a lost keystore secret deletes the file. A plaintext file
-     * (LEGACY_PLAINTEXT), a failed GCM tag (WRONG_DEVICE) or an unavailable
-     * keystore leaves it in place. */
-    if (result == device_key::DecryptResult::KEYSTORE_SECRET_LOST) {
+    /* Only a lost keystore secret or a superseded format deletes the file.
+     * A plaintext file (LEGACY_PLAINTEXT), a failed GCM tag (WRONG_DEVICE) or
+     * an unavailable keystore leaves it in place. */
+    if (result == device_key::DecryptResult::KEYSTORE_SECRET_LOST ||
+        result == device_key::DecryptResult::SUPERSEDED) {
         unlink(path.c_str());
         return LoadOutcome::Regenerate;
     }

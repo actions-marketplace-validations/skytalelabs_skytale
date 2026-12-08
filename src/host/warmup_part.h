@@ -13,6 +13,7 @@
 #include <unistd.h>
 
 #include "slow_transfer.h"
+#include "snapshot_body.h"
 
 /* Bytes of a prior attempt still on disk. 0 if the file is absent. */
 static inline long long warmup_part_size(const char *path) {
@@ -21,26 +22,26 @@ static inline long long warmup_part_size(const char *path) {
     return (long long)st.st_size;
 }
 
-/* Streamed sha256 of a file against an expected 64-char hex digest. */
-static inline int warmup_part_sha256_matches(const char *path,
+/* Streamed sha384 of a file against an expected SNAPSHOT_HASH_LEN hex digest. */
+static inline int warmup_part_sha384_matches(const char *path,
                                              const char *expected) {
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();
-    EVP_DigestInit_ex(ctx, EVP_sha256(), NULL);
+    EVP_DigestInit_ex(ctx, EVP_sha384(), NULL);
     unsigned char buf[65536];
     size_t n;
     while ((n = fread(buf, 1, sizeof(buf), f)) > 0)
         EVP_DigestUpdate(ctx, buf, n);
     fclose(f);
-    unsigned char digest[32];
+    unsigned char digest[SNAPSHOT_HASH_LEN / 2];
     unsigned int digest_len = 0;
     EVP_DigestFinal_ex(ctx, digest, &digest_len);
     EVP_MD_CTX_free(ctx);
-    char hex[65];
-    for (int i = 0; i < 32; i++)
+    char hex[SNAPSHOT_HASH_LEN + 1];
+    for (int i = 0; i < SNAPSHOT_HASH_LEN / 2; i++)
         snprintf(&hex[i * 2], 3, "%02x", digest[i]);
-    return memcmp(hex, expected, 64) == 0;
+    return memcmp(hex, expected, SNAPSHOT_HASH_LEN) == 0;
 }
 
 /* Where one attempt's body is written; positioned on the first write, since
@@ -127,7 +128,7 @@ static inline int warmup_download_attempt(const WarmupDownload *d,
         warmup_download_set_error(d, "truncated response");
         return -1;
     }
-    if (!warmup_part_sha256_matches(part_path, expected_sha)) {
+    if (!warmup_part_sha384_matches(part_path, expected_sha)) {
         unlink(part_path);
         warmup_download_set_error(d, "hash mismatch");
         return -1;

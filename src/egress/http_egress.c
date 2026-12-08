@@ -296,10 +296,10 @@ static const char *header_value(const char *line, size_t n, const char *name,
     return line + k;
 }
 
-/* Hex only, at most 64 characters. */
+/* Hex only, at most SNAPSHOT_HASH_LEN characters. */
 static void record_stamp(CurlBuf *b, const char *v, size_t vlen) {
     size_t i = 0, o = 0;
-    while (i < vlen && o < 64 && isxdigit((unsigned char)v[i]))
+    while (i < vlen && o < SNAPSHOT_HASH_LEN && isxdigit((unsigned char)v[i]))
         b->snapshot_stamp[o++] = v[i++];
     b->snapshot_stamp[o] = '\0';
 }

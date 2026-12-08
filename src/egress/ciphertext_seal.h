@@ -2,7 +2,7 @@
  * Proof at send time that an outbound body is unmodified output of this
  * machine's encryptor. Registration needs a random token only encryption.cpp
  * holds, armed once before main(); later arms are refused. Each slot stores an
- * HMAC-SHA256 under that token, so altered or foreign bytes never match.
+ * HMAC-SHA384 under that token, so altered or foreign bytes never match.
  * Query ciphertext and the computation-key upload use separate registries.
  * What ct_encode puts in a ciphertext is checked by reading ct_transport.cpp.
  */
@@ -20,8 +20,8 @@ extern "C" {
  * evicted and its retry refused. The oldest is overwritten only when full. */
 #define SEAL_SLOTS 48
 #define SEAL_TOKEN_LEN 32
-/* HMAC-SHA256 length; ciphertext_seal.c asserts it equals SHA256_DIGEST_LENGTH. */
-#define SEAL_MAC_LEN 32
+/* HMAC-SHA384 length; ciphertext_seal.c asserts it equals SHA384_DIGEST_LENGTH. */
+#define SEAL_MAC_LEN 48
 
 typedef struct {
     const uint8_t *buf;

@@ -20,8 +20,8 @@ int snapshot_info_parse(const char *body, size_t len, SnapshotInfo *out) {
     if (snapshot_body_parse(body, len, &parsed) != 0) return -1;
     memcpy(out->hash, parsed.hash, SNAPSHOT_HASH_LEN);
     out->hash[SNAPSHOT_HASH_LEN] = '\0';
-    memcpy(out->warmup_sha256, parsed.warmup_sha256, SNAPSHOT_HASH_LEN);
-    out->warmup_sha256[SNAPSHOT_HASH_LEN] = '\0';
+    memcpy(out->warmup_sha384, parsed.warmup_sha384, SNAPSHOT_HASH_LEN);
+    out->warmup_sha384[SNAPSHOT_HASH_LEN] = '\0';
     out->warmup_size = parsed.warmup_size;
     memcpy(out->id, parsed.id, SNAPSHOT_ID_CAP);
     memcpy(out->source_digest, parsed.source_digest, SNAPSHOT_SOURCE_CAP);
@@ -61,9 +61,9 @@ int snapshot_state_id_copy(SnapshotState *s, char *out, size_t out_len) {
     return out[0] != '\0';
 }
 
-void snapshot_state_warmup_sha256_copy(SnapshotState *s, char out[SNAPSHOT_HASH_LEN + 1]) {
+void snapshot_state_warmup_sha384_copy(SnapshotState *s, char out[SNAPSHOT_HASH_LEN + 1]) {
     pthread_mutex_lock(&s->lock);
-    memcpy(out, s->info.warmup_sha256, SNAPSHOT_HASH_LEN + 1);
+    memcpy(out, s->info.warmup_sha384, SNAPSHOT_HASH_LEN + 1);
     pthread_mutex_unlock(&s->lock);
 }
 

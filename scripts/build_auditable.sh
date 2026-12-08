@@ -77,7 +77,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 SELF="$(basename "$0")"
 DEPS="$DIR/deps"
 PRODUCT="skytale"
-[ -f "$DIR/$PRODUCT.sha256" ] || { echo "no $PRODUCT.sha256 beside this script: not a release directory" >&2; exit 1; }
+[ -f "$DIR/$PRODUCT.sha384" ] || { echo "no $PRODUCT.sha384 beside this script: not a release directory" >&2; exit 1; }
 AUDITABLE="$DIR/${PRODUCT}_auditable"
 
 # --- Step 0: re-exec in the pinned toolchain image ---
@@ -151,11 +151,11 @@ fi
 
 # --- Step 1: Get OpenFHE ---
 # The release ships OpenFHE prebuilt: its static archives in deps/lib and
-# its headers in deps/include, beside libcurl's (Linux). deps/lib/SHA256SUMS
+# its headers in deps/include, beside libcurl's (Linux). deps/lib/SHA384SUMS
 # publishes the hash of each of those archives and the default path checks
 # them, so the one input this build does not compile is still pinned.
 # --build-openfhe compiles OpenFHE instead, from the archives deps.lock pins
-# by sha256, fetched through fetch_dep.sh, with one line changed: HYBRID key
+# by sha384, fetched through fetch_dep.sh, with one line changed: HYBRID key
 # switching uses 30-bit auxiliary primes (the parameter table in
 # SECURITY.md). Its archives and headers replace the shipped ones; libcurl
 # stays the shipped one.
@@ -170,7 +170,7 @@ unsigned_digest() {
     unsigned_tmp="$(mktemp -d)"
     cp "$1" "$unsigned_tmp/host"
     codesign --remove-signature "$unsigned_tmp/host" 2>/dev/null || true
-    deps_sha256_of "$unsigned_tmp/host"
+    deps_sha384_of "$unsigned_tmp/host"
     rm -rf "$unsigned_tmp"
 }
 
@@ -489,21 +489,21 @@ fi
 
 # --- Reproducible-build check: is the binary you RUN the source you READ? ---
 # Compute the digest of what you just built and compare it to the published
-# digest of the shipped host ($PRODUCT.sha256 beside this script, and
-# published as <product>-<platform>.binary.sha256 next to the release
+# digest of the shipped host ($PRODUCT.sha384 beside this script, and
+# published as <product>-<platform>.binary.sha384 next to the release
 # download, so you can take it from somewhere other than the archive you are
 # checking).
-MINE="$(deps_sha256_of "$AUDITABLE")"
+MINE="$(deps_sha384_of "$AUDITABLE")"
 echo ""
 echo "Your build:   $MINE"
-PUB="$(tr -d '[:space:]' < "$DIR/$PRODUCT.sha256")"
+PUB="$(tr -d '[:space:]' < "$DIR/$PRODUCT.sha384")"
 echo "Shipped:      $PUB"
 # The binary beside this script is the one you run, so it is hashed too:
 # the release's digest alone says what was shipped, not what is installed.
 INSTALLED=""
-[ -f "$DIR/$PRODUCT" ] && INSTALLED="$(deps_sha256_of "$DIR/$PRODUCT")"
+[ -f "$DIR/$PRODUCT" ] && INSTALLED="$(deps_sha384_of "$DIR/$PRODUCT")"
 [ -z "$INSTALLED" ] || echo "Installed:    $INSTALLED  ($DIR/$PRODUCT)"
-PLANNER_SHA="$(deps_sha256_of "$PLANNER")"
+PLANNER_SHA="$(deps_sha384_of "$PLANNER")"
 echo "Planner:      $PLANNER_SHA  (lib/skytale-planner, not rebuilt here)"
 
 # What the verdict compares: on Linux your build against the published
@@ -557,7 +557,7 @@ case "$(uname -s)-$(uname -m)" in
     *) PUB_PLATFORM="" ;;
 esac
 if [ -z "${SKYTALE_AUDIT_OFFLINE:-}" ] && [ -n "$PUB_PLATFORM" ] && command -v curl >/dev/null; then
-    PUB_URL="https://skytalelabs.com/releases/$PRODUCT-$PUB_PLATFORM.binary.sha256"
+    PUB_URL="https://skytalelabs.com/releases/$PRODUCT-$PUB_PLATFORM.binary.sha384"
     PUBLISHED="$(curl -sfL --max-time 20 "$PUB_URL" 2>/dev/null | tr -d '[:space:]' | cut -c1-64)" || PUBLISHED=""
     if [ -z "$PUBLISHED" ]; then
         echo "Published:    could not fetch $PUB_URL"
@@ -568,11 +568,11 @@ if [ -z "${SKYTALE_AUDIT_OFFLINE:-}" ] && [ -n "$PUB_PLATFORM" ] && command -v c
         echo "Published:    $PUBLISHED  ($PUB_URL)"
         echo "PUBLISHED DIFFER: the latest release publishes another digest. Either a"
         echo "  newer release is out (compare VERSION here with the published one), or"
-        echo "  this archive's $PRODUCT.sha256 was altered."
+        echo "  this archive's $PRODUCT.sha384 was altered."
     fi
     # The planner is closed and not rebuilt here, so its published digest is
     # the one check on it beside the release signature.
-    PLANNER_URL="https://skytalelabs.com/releases/$PRODUCT-$PUB_PLATFORM.planner.sha256"
+    PLANNER_URL="https://skytalelabs.com/releases/$PRODUCT-$PUB_PLATFORM.planner.sha384"
     PLANNER_PUBLISHED="$(curl -sfL --max-time 20 "$PLANNER_URL" 2>/dev/null | tr -d '[:space:]' | cut -c1-64)" || PLANNER_PUBLISHED=""
     if [ -z "$PLANNER_PUBLISHED" ]; then
         echo "Planner published: could not fetch $PLANNER_URL"

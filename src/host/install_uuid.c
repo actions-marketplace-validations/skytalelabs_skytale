@@ -14,12 +14,12 @@
 #define NIBBLE_BITS 4
 #define NIBBLE_MASK 0xf
 
-/* The key's sha256, cut to the tag: the file name never spells the key. */
+/* The key's sha384, cut to the tag: the file name never spells the key. */
 static void key_tag(const char *api_key, char out[INSTALL_UUID_KEY_TAG_HEX + 1]) {
     static const char hex[] = "0123456789abcdef";
-    unsigned char digest[SHA256_DIGEST_LENGTH];
+    unsigned char digest[SHA384_DIGEST_LENGTH];
     unsigned int digest_len = 0;
-    EVP_Digest(api_key, strlen(api_key), digest, &digest_len, EVP_sha256(), NULL);
+    EVP_Digest(api_key, strlen(api_key), digest, &digest_len, EVP_sha384(), NULL);
     for (size_t i = 0; i < INSTALL_UUID_KEY_TAG_HEX / 2; i++) {
         out[2 * i] = hex[digest[i] >> NIBBLE_BITS];
         out[(2 * i) + 1] = hex[digest[i] & NIBBLE_MASK];

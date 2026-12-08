@@ -260,7 +260,7 @@ int warmup_fetch_attempt(void *ctx, const char *part_path,
 
 int warmup_fetch_download(WarmupFetch *w, const char *warmup_path) {
     char expected_sha[SNAPSHOT_HASH_LEN + 1];
-    snapshot_state_warmup_sha256_copy(w->snapshot, expected_sha);
+    snapshot_state_warmup_sha384_copy(w->snapshot, expected_sha);
 
     char part_path[1200];
     (void)snprintf(part_path, sizeof(part_path), "%s.part", warmup_path);
@@ -299,8 +299,8 @@ static const char *cache_defect(WarmupFetch *w, const char *path) {
     if (warmup_part_size(path) == 0)
         return "missing or truncated, downloading";
     char expected[SNAPSHOT_HASH_LEN + 1];
-    snapshot_state_warmup_sha256_copy(w->snapshot, expected);
-    if (expected[0] && !warmup_part_sha256_matches(path, expected))
+    snapshot_state_warmup_sha384_copy(w->snapshot, expected);
+    if (expected[0] && !warmup_part_sha384_matches(path, expected))
         return "not the blob this snapshot publishes, downloading";
     return NULL;
 }

@@ -38,6 +38,26 @@ or from that `bin/` directory.
 
 Each claim below comes with the command that checks it.
 
+## Protocols at a glance
+
+Every cryptographic protocol Skytale uses, and whether it resists a quantum
+computer. Symmetric ciphers and hashes are only weakened by one, not
+broken, so at these sizes they count as resistant. The sections below give
+the detail and the command that checks each.
+
+| Layer | Protocol | Quantum resistant |
+|---|---|---|
+| Connection, key exchange | TLS 1.3 only, cipher suite `TLS_AES_256_GCM_SHA384`. ML-KEM-1024, else the hybrid X25519MLKEM768. A classical exchange is refused. | Yes |
+| Connection, server certificate | ECDSA, issued by a public certificate authority | No: no public authority issues a post-quantum certificate yet |
+| Search encryption | BFV fully homomorphic encryption, via OpenFHE (Ring Learning With Errors) | Yes |
+| Release signature | RSA-4096 over SHA-384, and ML-DSA-87. The updater requires both. | Yes, through ML-DSA-87 |
+| Snapshot ledger signature | RSA over SHA-384 | No |
+| Secret key file | AES-256-GCM, key from PBKDF2-HMAC-SHA384 | Yes |
+| Index file sent to your machine | AES-256-CTR, checked against a SHA-384 digest | Yes |
+| Ciphertext seal, device fingerprint, computation-key name | HMAC-SHA384 and SHA-384 | Yes |
+
+Every hash Skytale computes for these is SHA-384.
+
 ## The claim
 
 The package names and versions you search are encrypted on your machine
@@ -178,7 +198,7 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
 
    The run ends in `DIGEST MATCH` when your build is byte for byte the
    binary you are running, compared with the digest in the release
-   (`skytale.sha256`). On macOS that comparison is
+   (`skytale.sha384`). On macOS that comparison is
    made with both binaries' code signatures removed, on copies: the
    release carries an ad-hoc signature from Apple's `codesign`, which no
    compile and link of yours produces, and nothing else about the two
@@ -188,14 +208,14 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
 
    That digest came inside the archive it describes, so the script also
    fetches the one published separately, at
-   `https://skytalelabs.com/releases/skytale-linux-x86_64.binary.sha256`
-   (`-darwin-arm64.binary.sha256` on a Mac), and prints `PUBLISHED MATCH`
+   `https://skytalelabs.com/releases/skytale-linux-x86_64.binary.sha384`
+   (`-darwin-arm64.binary.sha384` on a Mac), and prints `PUBLISHED MATCH`
    or `PUBLISHED DIFFER`. The published one names the latest release, so an
    older archive differs from it without anything being wrong, and the
    build does not fail on it. `SKYTALE_AUDIT_OFFLINE=1` skips that one
    request. The digest covers the host. The planner is not rebuilt, so
    the release publishes its digest too, at
-   `skytale-linux-x86_64.planner.sha256` beside the other, and the build
+   `skytale-linux-x86_64.planner.sha384` beside the other, and the build
    compares `lib/skytale-planner` with it and prints `PLANNER MATCH` or
    `PLANNER DIFFER`.
 
@@ -217,10 +237,10 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
   library.
 - **OpenSSL**: it never touches a package name: that path goes through
   `Encrypt()` alone, and OpenFHE does not call libcrypto. The host uses
-  libcrypto for AES-256-GCM and PBKDF2-HMAC-SHA256 on your secret-key file
+  libcrypto for AES-256-GCM and PBKDF2-HMAC-SHA384 on your secret-key file
   (below), random bytes for that file's salt and IV and for the seal key,
-  HMAC-SHA256 for the ciphertext seal and the device fingerprint, and
-  SHA-256 to check the warmup download and to hash your computation keys. It
+  HMAC-SHA384 for the ciphertext seal and the device fingerprint, and
+  SHA-384 to check the warmup download and to hash your computation keys. It
   does not decrypt the warmup: it hands the file and its key to the planner
   over the pipe. `build_auditable.sh` links the static libssl and
   libcrypto shipped in `deps/lib`, built from the OpenSSL source
@@ -289,7 +309,7 @@ you give it, sent with your API key to `/scanner-feedback` when you call
 the tool and never otherwise.
 
 `skytale --setup` prints a one-way device fingerprint, which the
-installer sends when it registers an install. It is an HMAC-SHA256 of `<machine-id>:<username>` under a
+installer sends when it registers an install. It is an HMAC-SHA384 of `<machine-id>:<username>` under a
 fixed key compiled into `src/host/device_id.c` (the ASCII string
 `sky-dev-8f7a2c1e4b9d6053a7e1f284`), so the same machine and user always
 give the same fingerprint. The machine ID is `/etc/machine-id` on Linux
@@ -406,7 +426,7 @@ What Skytale already checks, on every search:
   as clean or safe. An empty index, a misspelled name and a private
   package all read that way, which is what the known-answer check below
   is for.
-- The encrypted index file is checked against the SHA-256 the `/snapshot`
+- The encrypted index file is checked against the SHA-384 the `/snapshot`
   reply gives for it. That hash comes from the same server, so it catches
   a damaged download, not a server that means to mislead.
 - `--compat` prints the client/server verdict and when this install's copy
@@ -502,7 +522,6 @@ The parameters are set in `src/crypto/encryption.cpp`
 | Scheme | BFV, via OpenFHE |
 | Ring dimension N | 8192 |
 | Plaintext modulus t | 65537 |
-| Multiplicative depth | 1 |
 | Ciphertext modulus q | three 30-bit primes, log2 q = 90 |
 | Key switching | HYBRID, three single-prime digits, one 30-bit auxiliary prime |
 | Switching-key modulus | log2 = 120 |
@@ -557,8 +576,8 @@ Any value works, and the setting is permanent if you add
 keeps the check and installs nothing: Skytale tells you a newer release
 is out and leaves the one you verified in place until you install it.
 
-Each release is published with a `.sig`, an RSA signature over the
-tarball. The release key is compiled into Skytale
+Each release is published with a `.sig384`, an RSA signature over the
+tarball's SHA-384. The release key is compiled into Skytale
 (`src/update/release_pubkey.h`) and never fetched. The updater verifies the
 signature with your own `openssl` before unpacking anything, and installs nothing on a machine
 without `openssl`. A compromised download host, CDN, or TLS/DNS chain
@@ -570,9 +589,9 @@ it with `strings` may be the wrong one.
 
 ```bash
 curl -sO https://skytalelabs.com/releases/skytale-darwin-arm64.tar.gz
-curl -sO https://skytalelabs.com/releases/skytale-darwin-arm64.tar.gz.sig
-openssl dgst -sha256 -verify ci/release.pub \
-    -signature skytale-darwin-arm64.tar.gz.sig \
+curl -sO https://skytalelabs.com/releases/skytale-darwin-arm64.tar.gz.sig384
+openssl dgst -sha384 -verify ci/release.pub \
+    -signature skytale-darwin-arm64.tar.gz.sig384 \
     skytale-darwin-arm64.tar.gz
 # Expected: Verified OK
 ```
@@ -608,7 +627,7 @@ check have passed.
 
 The secret key that decrypts your searches lives in
 `~/.skytale/data/private_ctx.bin`, which Skytale
-writes encrypted with AES-256-GCM under a key derived (PBKDF2-HMAC-SHA256,
+writes encrypted with AES-256-GCM under a key derived (PBKDF2-HMAC-SHA384,
 100,000 iterations, random 16-byte salt) from the machine's own identifier
 mixed with a 32-byte secret kept in your operating system's keystore (the
 macOS Keychain, or the Linux Secret Service). It never leaves the machine and
@@ -637,13 +656,15 @@ is never sent anywhere. `src/crypto/device_key.h` and
 
 When the file cannot be read, Skytale replaces it only where the bytes
 are provably its own to replace. It deletes the file and generates fresh
-keys in two cases: the keystore
-answers but no longer holds the secret this file was wrapped with, and the
-file decrypts but holds a key this build of OpenFHE cannot parse. Every
+keys in three cases: the keystore
+answers but no longer holds the secret this file was wrapped with, the
+file decrypts but holds a key this build of OpenFHE cannot parse, and the
+file is in the format of releases that derived its key with SHA-256, which
+this release replaces instead of reading. Every
 other failure leaves the file where it is and reports it as unreadable:
 a file from another machine, one whose authentication tag does not match (a
-flipped byte, a truncated copy), one carrying a version Skytale does
-not recognise, and a keystore that does not answer at all (a locked
+flipped byte, a truncated copy), one carrying any other version Skytale
+does not recognise, and a keystore that does not answer at all (a locked
 Keychain, a session with no D-Bus). So a temporary condition never
 destroys your keys, and a tampered file is never quietly replaced with
 what would look to you like a fresh install.

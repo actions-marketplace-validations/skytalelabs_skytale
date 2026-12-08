@@ -5,8 +5,8 @@
 #include <openssl/sha.h>
 #include <string.h>
 
-_Static_assert(SEAL_MAC_LEN == SHA256_DIGEST_LENGTH,
-               "a slot must hold a whole HMAC-SHA256, or a truncated "
+_Static_assert(SEAL_MAC_LEN == SHA384_DIGEST_LENGTH,
+               "a slot must hold a whole HMAC-SHA384, or a truncated "
                "comparison would accept a forged proof");
 
 int seal_state_arm(SealState *s, const uint8_t token[SEAL_TOKEN_LEN]) {
@@ -27,7 +27,7 @@ static int token_ok(const SealState *s, const uint8_t token[SEAL_TOKEN_LEN]) {
 static void mac_of(const uint8_t token[SEAL_TOKEN_LEN], const uint8_t *buf,
                    size_t len, uint8_t out[SEAL_MAC_LEN]) {
     unsigned int mlen = 0;
-    HMAC(EVP_sha256(), token, SEAL_TOKEN_LEN, buf, len, out, &mlen);
+    HMAC(EVP_sha384(), token, SEAL_TOKEN_LEN, buf, len, out, &mlen);
 }
 
 /* A free slot first; the ring cursor only when every slot holds a live body. */

@@ -51,7 +51,7 @@ typedef struct {
     char url[SEARCH_URL_CAP];
     long timeout_s;
     HdrSet hdrs;
-    char snapshot_hash[65];  /* each request's snapshot_expect */
+    char snapshot_hash[SNAPSHOT_HASH_LEN + 1];  /* each request's snapshot_expect */
 } SearchChannel;
 
 #define SEARCH_CHANNEL_INIT { .timeout_s = SEARCH_TIMEOUT_DEFAULT_S }

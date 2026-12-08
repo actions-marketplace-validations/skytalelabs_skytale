@@ -9,7 +9,7 @@ HOME_DIR="${SKYTALE_ACTION_HOME:-$HOME/.$PRODUCT-ci}"
     echo "::error::No api-key given. Pass your Skytale API key from a secret: api-key: \${{ secrets.SKYTALE_API_KEY }}"
     exit 1
 }
-KEY_ID="$(printf '%s' "$SKYTALE_API_KEY" | openssl dgst -sha256 | awk '{print substr($NF, 1, 16)}')"
+KEY_ID="$(printf '%s' "$SKYTALE_API_KEY" | openssl dgst -sha384 | awk '{print substr($NF, 1, 16)}')"
 {
     echo "home=$HOME_DIR"
     echo "prefix=$PRODUCT-ci-$SKYTALE_ACTION_RUNNER-$KEY_ID-"

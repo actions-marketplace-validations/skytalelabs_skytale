@@ -47,8 +47,8 @@ else
     DL="$(mktemp -d "$TEMP/skytale-download.XXXXXX")"
     trap 'rm -rf "$DL"' EXIT
     curl -fsSL "$BASE_URL/$NAME" -o "$DL/$NAME"
-    curl -fsSL "$BASE_URL/$NAME.sig" -o "$DL/$NAME.sig"
-    if ! openssl dgst -sha256 -verify "$HERE/release.pub" -signature "$DL/$NAME.sig" "$DL/$NAME" >/dev/null 2>&1; then
+    curl -fsSL "$BASE_URL/$NAME.sig384" -o "$DL/$NAME.sig384"
+    if ! openssl dgst -sha384 -verify "$HERE/release.pub" -signature "$DL/$NAME.sig384" "$DL/$NAME" >/dev/null 2>&1; then
         echo "::error::The downloaded release does not carry the Skytale release signature. Nothing was installed."
         exit 1
     fi
