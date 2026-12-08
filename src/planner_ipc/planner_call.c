@@ -5,6 +5,7 @@
 #include <string.h>
 
 #define SEARCHES_TICK_MS 20
+#define SERVE_SEARCH_REFUSE_BUF 128
 
 typedef struct {
     uint32_t call_id;
@@ -40,7 +41,7 @@ static int answer_failed(const PlannerCaller *c, uint32_t search_id, const char 
 static int serve_search(PlannerCaller *c, CallState *st, uint32_t search_id, const int64_t *sel,
                      uint32_t sel_len) {
     if (st->searches >= c->search_cap) {
-        char why[128];
+        char why[SERVE_SEARCH_REFUSE_BUF];
         (void)snprintf(why, sizeof(why), "search limit reached: one call may use %u searches",
                        (unsigned)c->search_cap);
         return answer_failed(c, search_id, why) == 0 ? 0 : refuse(st, "planner pipe write failed");
