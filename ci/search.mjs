@@ -280,7 +280,7 @@ export function report(out, scan, scope, failOn, env) {
 async function main(env) {
   if (!env.SKYTALE_API_KEY) {
     throw new Error("No api-key given. Pass your Skytale API key from a secret: api-key: ${{ secrets.SKYTALE_API_KEY }}"
-      + ". Sign up with your email at https://skytalelabs.com/skytale/ for a key, or copy the api_key= line of ~/.skytale/config from a machine that has one.");
+      + ". Sign up with your email at https://skytalelabs.com/ for a key, or copy the api_key= line of ~/.skytale/config from a machine that has one.");
   }
   const failOn = env.SKYTALE_ACTION_FAIL_ON || "any";
   if (!FAIL_ON.includes(failOn)) throw new Error(`fail-on must be one of ${FAIL_ON.join(", ")}`);

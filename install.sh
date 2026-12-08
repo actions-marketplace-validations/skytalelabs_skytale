@@ -1063,7 +1063,7 @@ say "Uninstall any time: $(tilde "$SKYTALE_BIN") --uninstall"
 
 # A key registered here has no account, and searching needs one.
 if [ "$NEEDS_REGISTER" -eq 1 ]; then
-    say "Sign up with your email to start searching: https://skytalelabs.com/skytale/#signup"
+    say "Sign up with your email to start searching: https://skytalelabs.com/#signup"
 fi
 
 rm -f "$KEYS_OUT"

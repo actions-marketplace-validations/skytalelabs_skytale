@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.4
+
+- Maintenance release
+
 ## 0.0.3
 
 - Maintenance release

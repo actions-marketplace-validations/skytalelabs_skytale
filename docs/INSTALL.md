@@ -5,7 +5,7 @@ needs `curl` and `openssl`, and does not run as root.
 
 ## Install
 
-**1. Get a free key** at https://skytalelabs.com/skytale/ (a first month of
+**1. Get a free key** at https://skytalelabs.com/ (a first month of
 credit, no card).
 
 **2. Run the installer.**

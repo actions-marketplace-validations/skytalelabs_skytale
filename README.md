@@ -1,7 +1,7 @@
 ![Skytale: easy, accurate, and unbelievably safe search engine for AI, built on fully homomorphic encryption. Safe, accurate, easy.](images/hero.svg)
 
 <p align="center">
-<a href="https://skytalelabs.com/skytale/#install"><img src="images/button-try.svg" alt="Try Skytale Free" height="44"></a>
+<a href="https://skytalelabs.com/#install"><img src="images/button-try.svg" alt="Try Skytale Free" height="44"></a>
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@ Install Skytale, then ask. See [recipes.md](recipes/README.md) for more.
 
 ## 🚀 Install
 
-**1. Get a free key** at https://skytalelabs.com/skytale/ (a first month of
+**1. Get a free key** at https://skytalelabs.com/ (a first month of
 credit, no card).
 
 **2. Run the installer.**

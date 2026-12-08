@@ -5,7 +5,7 @@ The [command line guide](CLI.md) covers the command line and the
 
 ## Install
 
-With a key from https://skytalelabs.com/skytale/, one line installs it:
+With a key from https://skytalelabs.com/, one line installs it:
 
 ```bash
 curl -fsSL https://skytalelabs.com/install.sh | bash -s -- --key YOUR_KEY
