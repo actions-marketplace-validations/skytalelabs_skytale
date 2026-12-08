@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.3
+
+- Maintenance release
+
 ## 0.0.2
 
 - New: `skytale search <file>` on the command line. It reads whether the file is a manifest, a source file or a diff.
