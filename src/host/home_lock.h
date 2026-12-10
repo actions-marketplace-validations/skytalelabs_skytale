@@ -9,12 +9,15 @@
 #include <sys/file.h>
 #include <unistd.h>
 
+#define HOME_LOCK_PATH_BUF_SIZE 640
+#define HOME_LOCK_FILE_MODE 0600
+
 /* The held lock's descriptor, or -1 when the lock file cannot be opened
  * and the caller runs unlocked. */
 static inline int home_lock_acquire(const char *data_dir) {
-    char path[640];
+    char path[HOME_LOCK_PATH_BUF_SIZE];
     (void)snprintf(path, sizeof(path), "%s/.lock", data_dir);
-    int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, HOME_LOCK_FILE_MODE);
     if (fd < 0) return -1;
     (void)flock(fd, LOCK_EX);
     return fd;

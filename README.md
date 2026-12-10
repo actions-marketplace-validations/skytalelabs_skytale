@@ -45,8 +45,7 @@ Install Skytale, then ask. See [recipes.md](recipes/README.md) for more.
 
 ## 🚀 Install
 
-**1. Get a free key** at https://skytalelabs.com/ (a first month of
-credit, no card).
+**1. Get a free key** at https://skytalelabs.com/.
 
 **2. Run the installer.**
 

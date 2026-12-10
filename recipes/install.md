@@ -1,6 +1,6 @@
 Install Skytale on this machine and wire it into this agent.
 
-1. Searching needs a key, and a key needs an email. Ask the user to sign up at https://skytalelabs.com/ and open the link they are mailed: the page shows their key. It is free, with a one-off credit and no card.
+1. Searching needs a key. Ask the user to sign up at https://skytalelabs.com/ with their email and open the link they are mailed: their account page shows the key once they save a card.
 
 2. Install with that key (needs curl and openssl; macOS arm64 or Linux x86_64; not as root):
 

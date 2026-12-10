@@ -38,8 +38,10 @@ void search_headers(HdrSet *h, const SearchIdentity *id) {
     hdr_addf(h, "X-Client-Version: %s", id->version);
 }
 
+#define DECIMAL_BASE 10
+
 long search_timeout_parse(const char *env_value) {
-    long v = env_value && env_value[0] ? strtol(env_value, NULL, 10) : 0;
+    long v = env_value && env_value[0] ? strtol(env_value, NULL, DECIMAL_BASE) : 0;
     return v > 0 ? v : SEARCH_TIMEOUT_DEFAULT_S;
 }
 

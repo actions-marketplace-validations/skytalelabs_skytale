@@ -1,6 +1,6 @@
 ---
 name: skytale
-description: "How to search a project's dependencies for known vulnerabilities with Skytale (the `skytale` MCP server and CLI), and how to build the higher-level jobs on top of it: triage by exploitation signals, a dependency-upgrade pull request per vulnerable package (Dependabot-style), a blast radius report across one repository or many, and a pull-request review gate. Use this skill whenever the user asks whether their dependencies, a lockfile, a package, a version, a pull request or an SBOM is vulnerable or safe; asks about a CVE, GHSA or advisory and whether it affects them; asks to upgrade, bump or patch vulnerable dependencies; asks for a security scan, SCA, supply-chain or vulnerability check; or mentions Dependabot, Renovate, Snyk, Trivy, Grype, OSV-Scanner or blast radius, even when they do not name Skytale."
+description: "How to search a project's dependencies for known vulnerabilities with Skytale (the `skytale` MCP server and CLI), and how to build the higher-level jobs on top of it: triage by exploitation signals, a dependency-upgrade pull request per vulnerable package (Dependabot-style), a blast radius report across one repository or many, and a pull-request review gate. Use this skill whenever the user asks whether their dependencies, a lockfile, a package, a version, a pull request or an SBOM is vulnerable or safe; asks about a CVE, GHSA or advisory and whether it affects them; asks to upgrade, bump or patch vulnerable dependencies; or asks for a security scan, SCA, supply-chain or vulnerability check."
 ---
 
 # Skytale
@@ -28,14 +28,14 @@ absolute paths.
 
 | Tool | What it does | Cost |
 |---|---|---|
-| `search` | The argument names what to search. `dependencies` checks every exact pin in a manifest, lockfile or SBOM and returns JSON (or SARIF with `format: sarif`). `code` fingerprints a source file against known vulnerable library code, and where imports are read (Python, JavaScript/TypeScript, Rust, C/C++) also checks the packages it imports and flags dangerous calls as CWE candidates; it returns text. `diff` does both for what a change adds, in one answer. | One encrypted search per pin, per package each `depth` level walks, per imported package and per fingerprint; dangerous calls cost nothing |
+| `search` | The argument names what to search. `dependencies` checks every exact pin in a manifest, lockfile or SBOM and returns JSON (or SARIF with `format: sarif`). `code` fingerprints a source file against known vulnerable library code, and where imports are read (Python, JavaScript/TypeScript, Rust, C/C++) also checks the packages it imports and flags dangerous calls as CWE candidates; token-like strings that match a published API token or key format come back as `secret` candidates; it returns text. `diff` does both for what a change adds, in one answer. | One encrypted search per pin, per package each `depth` level walks, per imported package, per fingerprint and per token-like string; dangerous calls cost nothing |
 | `get` | Reads an advisory a finding returned this session, by its `handle`. `part`: `full`, `lead`, `section:<n>`. | Free, no request |
 | `expand` | A result's related documents by `handle`: `edge` is `advisory` (ids and aliases), `cwe` (weakness classes) or `fix_commit` (the commits that closed it). | Free, no request |
 | `health` | Server reachability, encryption status, round-trip latency. | Free |
 | `connect` | Checks or refreshes the encrypted session. The first search sets it up on its own; call this only to check status or force a refresh. | Free |
 | `info` | Skytale's own account of what it checks and how the encryption works, plus the vulnerability data a search ran against: the index snapshot id, the advisory pull digest, when the feeds were fetched, and whether the snapshot has a signed record in the public ledger. Static for the session: call it at most once, and only when the report will quote the snapshot line (so the findings are traceable to one dataset) or the user asks about privacy. A yes-or-no question about one pin needs neither. | Free |
 | `get_usage` | The plan, the percent used of the account's credit, when that credit resets or expires, and the link to the account page. It states no amount of money. Call it before a search of hundreds of pins, after a spend note in a reply, or when a report has `error` pins; not before every call. | Free |
-| `feedback` | Sends the Skytale team a false positive, a missed vulnerability, a bug or a feature request as plain text. Ask the user before sending, and never include code or names they have not agreed to share. | Free |
+| `feedback` | Sends the Skytale team a report: `kind` is `false_positive`, `missed_vuln`, `bug`, `feature` or `other`, and `text` (at most 4000 characters) names the package, version and advisory it is about. It is sent as plain text, not encrypted. Ask the user before sending, and never include code or names they have not agreed to share. | Free |
 
 A handle opens only in the session that issued it, so call `get` and
 `expand` in the same session as the search that returned the finding.
@@ -67,10 +67,14 @@ then only pins the code's imports (see the code arguments below).
 - `symbols`: comma-separated `package.symbol` names the code calls
   (`requests.get, yaml.load`). An advisory naming only other functions
   comes back `unreachable`. Omit it and nothing is reported unreachable.
+- `base`: the contents of the manifest's previous version
+  (`git show <base>:<path>`). Only the pins this version adds are
+  searched, in any format, and the report's `base.unchanged` counts the
+  rest. It is the cheap way to re-check a lockfile a change touched.
 - `format`: `json` (default) or `sarif`.
 
 Formats read: requirements.txt, pyproject.toml, poetry.lock, uv.lock,
-package-lock.json (v1 to v3), yarn.lock, pnpm-lock.yaml, bun.lock,
+pdm.lock, package-lock.json (v1 to v3), yarn.lock, pnpm-lock.yaml, bun.lock,
 Cargo.lock, go.mod, go.sum, Gemfile.lock, mix.lock, pom.xml,
 gradle.lockfile, packages.lock.json, composer.lock, conan.lock,
 vcpkg.json, Manifest.toml (Julia), pubspec.lock, Package.resolved,
@@ -82,16 +86,32 @@ not guessed at.
 
 - `code` and `diff` both win over `code_file`.
 - `language`: `python`, `javascript` (TypeScript reads as JavaScript),
-  `rust`, `c` or `cpp`; taken from `filename`'s extension when absent.
+  `rust`, `c` or `cpp`, whose imports are read; taken from `filename`'s
+  extension when absent. Any other source language (`go`, `java`,
+  `kotlin`, `scala`, `swift`, `ruby`, `php`, `csharp`, `elixir`, `lua`,
+  `perl`, `objc`) is fingerprinted for copied vulnerable code only, with
+  no imports to check.
 - `dependencies` or `dependencies_file`: the manifest that pins these
   imports. Without one a package is checked at package level, so AFFECTED
   there means "this package has advisories", not "your version is
-  affected". Pass the pin whenever you have it.
-- `thorough`: send every fingerprint rather than a sample.
+  affected". Pass the pin whenever you have it. For C or C++ pass the
+  project's `vcpkg.json` or `conan.lock`, and a library an `#include`
+  names is checked at the version it pins.
+- `thorough`: send every fingerprint rather than a sample, at one search
+  per fingerprint. A whole file is sampled by default and the report's
+  first line says the shortest copied fragment that sample is sure to
+  find; a diff's hunks always send every fingerprint. Use it when the
+  question is about one file.
+- `data_files`: a file with dozens of token-like strings reads as data
+  (hashes, ids) and is not checked for secrets; the report's first line
+  says so. Pass this to check it anyway, at up to 256 more searches.
 - A file that is not source (YAML, JSON, a shell script) is refused as
   `unrecognised language`: nothing is searched and the command line exits
   2. To check one for secrets, name a `language`. `data_files` does not
   change which files are read.
+- A `secret` finding names the token format and the line and never quotes
+  the string: what is searched is a hash of its leading characters and
+  its length. A format match is a candidate, not proof the token is live.
 
 ### Reading a search report
 
@@ -111,15 +131,35 @@ the report's text item is one JSON document and `json.loads` on it always
 succeeds.
 
 `summary` counts: `pins`, `affected`, `exploited`, `unreachable`,
-`no_known_advisory`, `error`, `skipped` (with `skipped_reasons`), `over_limit`,
+`no_known_advisory`, `error`, `skipped` (with `skipped_reasons`),
+`over_limit` (entries past a size cap, with `over_limit_caps` saying which
+cap: the search did not see everything the file states),
 `expanded` (pins reached by the depth walk), `direct`, `indirect`,
-`unknown`.
+`unknown`, and `not_post_quantum` when any pin carries the notice below.
+`status_notes.no_known_advisory` states once what that status does and
+does not mean, and a search with `base` adds `base.unchanged`.
 
 Each entry of `pins` carries `ecosystem`, `name`, `version`, `status`,
 `relationship` (`direct`, `indirect`, or `unknown` when the format states
 no dependency edges), `file` and `line` (a diff search), `depth` (an
 expanded pin), and for an indirect affected or unreachable pin `via`: the
-shortest path from a dependency the project declares. Status means:
+shortest path from a dependency the project declares. A
+`no_known_advisory` entry stops there; the others add `reason`,
+`advisories` and `upgrade`. Some entries carry more:
+
+- `version_range` (`from`, `to`) with `version: null`: the pin stands for
+  a range and which version is installed is not known.
+- `release`: the distro release of an operating-system package (a
+  Dockerfile or an SBOM).
+- `platforms`: the platforms one gem version was locked for; it is still
+  one finding.
+- `bom_resolved: true`: the manifest named no version and a published
+  BOM supplied it.
+- `post_quantum` (`upgrade`, `id`, `summary`), on any status: this
+  version predates the package's post-quantum support and `upgrade` is
+  the version that has it. A notice to report, not an advisory.
+
+Status means:
 
 - `affected`: an advisory covers this exact version. Carries
   `advisories` (at most 64, strongest signals first), `more_advisories`
@@ -212,11 +252,20 @@ reads it here, so a whole tree is one call per file and no file's text
 passes through the conversation. A Python import is searched as the
 distribution that ships it (PIL as Pillow, yaml as PyYAML); standard
 library and Node.js built-ins are skipped. The report is text: one row per
-package (`AFFECTED`, `no known advisory`, `unresolved`), one row per
+package (`AFFECTED`, `unreachable` when every advisory names functions
+the file never calls, `no known advisory`, `unresolved`), one row per
 dangerous call (`CWE-78 subprocess shell=True dangerous call at line 12`,
-a candidate and not a confirmation), and a `vulnerable library code` row
+a candidate and not a confirmation), a `secret` row per token-like string
+in a published token format, and a `vulnerable library code` row
 when a fragment of the file matches the pre-fix code of an advisory's fix
 commit, whether or not anything imports that package.
+
+### Check a container
+
+Search the `Dockerfile` as `dependencies_file` for the packages its
+install lines pin. For everything the built image holds, have an SBOM
+tool list it (`syft <image> -o cyclonedx-json`) and search that file the
+same way.
 
 ### Explain a finding
 
@@ -379,7 +428,8 @@ of the searches and does not report findings that were already there.
    `base` beside it (the CI action does this).
 3. Decide with a bar the user set: `any` affected, `high` or above,
    `critical`, `exploited` (`kev` or `ssvc.active`), or report only. The
-   CI action's own `fail-on` input takes the same words.
+   CI action's own `fail-on` input takes the same words, with `never` for
+   report only.
 4. Comment per finding on the line, in the CI action's shape: title
    `<name> <version> (<ecosystem>): <severity>, known exploited`, body the
    advisory ids, `upgrade to <fixed>` or `no fixed release`, and `Pulled
@@ -466,6 +516,13 @@ them) and exits 1 if any comes back wrong, which catches a stale or
 broken index. A spent allowance or a failed search makes it exit 2 (not
 checked), never 1. `SKYTALE_NO_UPDATE=1` holds the installed version in
 place, and `--uninstall` removes the install and its host entries.
+
+When a search fails for a reason that is not the credit: `--compat` says
+whether this release still fits the service, `--repair` deletes the
+cached index so it downloads again, and `--refresh-keys` makes new keys
+and uploads the computation keys. `--offline` sends no request at all.
+`--ci` with `--fail-on`, `--scope` and `--whole` is what the CI action
+runs; `--help` lists them.
 
 `get` and `expand` have no command-line form, because a handle opens only
 in the session that issued it. Read an advisory through the

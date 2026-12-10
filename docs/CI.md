@@ -69,8 +69,8 @@ GitHub under Settings, Secrets and variables, Actions; on Gitea Actions
 and Forgejo Actions under Settings, Actions, Secrets). Reuse your existing
 key: one key covers your machine and your runners, and its searches come
 out of one account's credit. `--usage` reports the account's plan, the
-share of its credit used and when that credit resets. The first month of
-credit is free; the plans after it are at https://skytalelabs.com/.
+share of its credit used and when that credit resets. The plans are at
+https://skytalelabs.com/pricing.html.
 
 Two kinds of pull request do not receive that secret, and the step fails
 on them with "No api-key given":
