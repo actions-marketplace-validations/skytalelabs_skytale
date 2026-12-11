@@ -15,6 +15,9 @@
 /* How often a resident MCP server asks the channel again. */
 #define AUTO_UPDATE_RECHECK_MS (6L * 60 * 60 * 1000)
 
+/* The platform string the deps are asked for, e.g. linux-x86_64. */
+#define AUTO_UPDATE_PLATFORM_CAP 32
+
 /* The published release for `platform`; returns 0 when one was read. */
 typedef int (*AutoUpdateFetch)(void *ctx, const char *platform, char *out, size_t out_len);
 typedef long (*AutoUpdateClock)(void *ctx);
@@ -33,7 +36,7 @@ typedef struct {
 
 typedef struct {
     UpdateCheck check;     /* exe_dir and the VERSION this process started on */
-    char platform[32];
+    char platform[AUTO_UPDATE_PLATFORM_CAP];
     long next_check_ms;    /* 0: never re-check (off, or no installed VERSION) */
     int reexec_failed;     /* stop retrying an exec that already failed */
     int notify_only;       /* a newer release is told, never installed */

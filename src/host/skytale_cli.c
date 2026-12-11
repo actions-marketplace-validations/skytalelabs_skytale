@@ -164,6 +164,9 @@ static int apply_flag(const FlagSpec *spec, SkytaleCli *cli, int argc, char *arg
     }
 }
 
+/* Bounds the help text's left-hand "name, alias <arg>" column. */
+#define CLI_USAGE_LEFT_COL_CAP 48
+
 void skytale_cli_usage(FILE *out) {
     const char *name = client_product_name(CLIENT_PRODUCT_SKYTALE);
     (void)fprintf(out, "usage: %s " SEARCH_VERB " <file|-> [options]\n"
@@ -175,7 +178,7 @@ void skytale_cli_usage(FILE *out) {
                  "With no verb and no options the binary serves MCP over stdio.\n\n",
             name, name);
     for (size_t f = 0; f < FLAG_N; f++) {
-        char left[48];
+        char left[CLI_USAGE_LEFT_COL_CAP];
         (void)snprintf(left, sizeof(left), "%s%s%s %s", FLAGS[f].name,
                  FLAGS[f].alias ? ", " : "", FLAGS[f].alias ? FLAGS[f].alias : "",
                  FLAGS[f].arg ? FLAGS[f].arg : "");

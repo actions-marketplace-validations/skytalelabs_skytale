@@ -29,13 +29,14 @@
 
 #define SKYTALE_PLANNER_NAME "skytale-planner"
 #define SKYTALE_HOST_TOOLS_CAP 2048
+#define SKYTALE_HOST_LAST_ERROR_CAP 512
 
 /* One transfer, egress_perform in the shipped host: the host's own GETs and the key upload. */
 typedef CURLcode (*SkytalePerform)(const EgressRequest *req, CurlBuf *resp);
 
 typedef struct {
     ClientIdentity identity;    /* paths, server url, api key, install uuid */
-    char last_error[512];       /* the transport leaves its reason here */
+    char last_error[SKYTALE_HOST_LAST_ERROR_CAP];  /* the transport leaves its reason here */
     char index_error[WARMUP_LOAD_TEXT_CAP];  /* why a tool got no index, for the user */
     /* The allowance note from the last planner call, "" when none; usage_refused marks a refusal. */
     char usage_note[USAGE_NOTICE_SENTENCE_CAP];
