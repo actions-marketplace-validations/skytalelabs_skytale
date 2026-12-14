@@ -10,9 +10,11 @@
 /* Fills `len` random bytes; returns 0 on success. */
 typedef int (*InstallUuidEntropy)(unsigned char *out, size_t len);
 
+#define INSTALL_UUID_PATH_LEN 1024
+
 typedef struct {
-    char dir[1024];
-    char path[1024];
+    char dir[INSTALL_UUID_PATH_LEN];
+    char path[INSTALL_UUID_PATH_LEN];
     InstallUuidEntropy entropy;
 } InstallUuid;
 

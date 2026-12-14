@@ -283,8 +283,10 @@ searches. A lockfile costs about one search per resolved package.
 `plan` and `currency`, and on a plan with a credit
 `used_pct`, the percent of it used, with `credit_cents` and
 `credit_left_cents`, the credit and what is left of it. `resets` is the
-UTC date the credit starts again, or `never` for a one-off credit, and
-`expires` is the UTC date a one-off credit runs out. Every account states
+UTC date the credit starts again (the first of the next month on the Free
+plan), or `never` for a one-off credit, and `expires` is the UTC date a
+one-off credit runs out. `currency_open` marks an account that may still
+choose the currency it is charged in. Every account states
 `start_price_cents` and `scale_price_cents`, the two plans as it is charged
 them, less any discount its subscription carries; a priced plan adds
 `price_cents`; a subscription adds `paid`, `period_ends`, `period_started`,

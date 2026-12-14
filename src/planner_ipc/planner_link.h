@@ -42,7 +42,7 @@ typedef struct {
     PlannerLinkOps ops;
     PlannerProc proc;
     int alive;
-    char path[1024];
+    char path[PLANNER_PATH_MAX];
     PlannerInit init;           /* mint_key is replaced by a fresh one on a restart */
     int (*entropy)(uint8_t *out, size_t len);
     uint32_t sel_len;           /* entries in the key-check selector; 0 until a load succeeded */

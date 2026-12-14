@@ -4,6 +4,9 @@
 
 #include "json_walk.h"
 
+#define DEFAULT_MAX_RESULTS 10
+#define DEFAULT_MAX_TOKENS 500
+
 /* The defaults a handler reads when the tool call names none of them. */
 static void rpc_defaults(JsonRpcReq *req) {
     memset(req, 0, sizeof(*req));

@@ -61,8 +61,8 @@ int snapshot_state_warmup_key_copy(SnapshotState *s, uint8_t out[SNAPSHOT_KEY_LE
 /* The data behind the served index, 1 when a snapshot has been fetched. */
 int snapshot_state_provenance_copy(SnapshotState *s, SnapshotProvenance *out);
 
-/* <data_dir>/warmup_<short>.bin; with no snapshot the short hash is empty
- * and callers reject the path. */
+/* <data_dir>/warmup_<short>.bin, <short> the head of the warmup's own digest;
+ * with no snapshot it is empty and callers reject the path. */
 void snapshot_state_warmup_path(SnapshotState *s, const char *data_dir,
                                 char *out, size_t out_len);
 

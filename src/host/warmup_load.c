@@ -95,8 +95,8 @@ static WarmupLoadStatus handshake(const WarmupLoad *wl) {
     return WARMUP_LOAD_INCOMPATIBLE;
 }
 
-/* The load sequence every entry shares: the snapshot's path (warmup_<short>.bin,
- * so a new snapshot misses the cache), the download when no complete copy exists,
+/* The load sequence every entry shares: the warmup's path (warmup_<short>.bin,
+ * so only a new warmup misses the cache), the download when no complete copy exists,
  * the decrypt, and the re-prune. */
 static WarmupLoadStatus acquire(const WarmupLoad *wl) {
     WarmupFetch *w = wl->fetch;

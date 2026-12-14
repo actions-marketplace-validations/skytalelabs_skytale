@@ -38,7 +38,8 @@ void snapshot_state_set(SnapshotState *s, const SnapshotInfo *info) {
 
 int snapshot_state_short_copy(SnapshotState *s, char out[SNAPSHOT_SHORT_LEN + 1]) {
     pthread_mutex_lock(&s->lock);
-    memcpy(out, s->info.hash, SNAPSHOT_SHORT_LEN);
+    /* The warmup's own digest: a new snapshot publishing the same warmup hits the cache. */
+    memcpy(out, s->info.warmup_sha384, SNAPSHOT_SHORT_LEN);
     pthread_mutex_unlock(&s->lock);
     out[SNAPSHOT_SHORT_LEN] = '\0';
     return out[0] != '\0';
