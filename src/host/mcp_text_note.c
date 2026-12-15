@@ -117,15 +117,25 @@ static int carry_in_sarif(Strbuf *out, DocSpan doc, const char *note) {
     return 1;
 }
 
+/* The shortest member value that can hold a document: `"{}"`, its quotes included. */
+#define SHORTEST_DOCUMENT "\"{}\""
+
+/* A notes member before the closing brace at `at`; 0 when it does not fit. */
+static int notes_at(Strbuf *out, size_t at, const char *note, const char *quote, int comma) {
+    char member[NOTE_MEMBER_CAP];
+    if (!notes_member(member, sizeof(member), note, quote, comma)) return 0;
+    note_splice(out, at, member);
+    return 1;
+}
+
 /* Both copies of the JSON report, the later first so earlier offsets hold. */
 static int carry_in_json(Strbuf *out, size_t from, DocSpan doc, const char *note) {
-    char escaped[NOTE_MEMBER_CAP], raw[NOTE_MEMBER_CAP];
+    char escaped[NOTE_MEMBER_CAP];
     int comma = doc.last - doc.first > 1;
     if (!notes_member(escaped, sizeof(escaped), note, TEXT_QUOTE, comma)) return 0;
-    /* The raw form is shorter, so it fits whenever the escaped one did. */
-    (void)notes_member(raw, sizeof(raw), note, RAW_QUOTE, comma);
     size_t structured = structured_close(out, from);
-    if (structured > doc.last) note_splice(out, structured, raw);
+    /* The raw form is shorter, so it fits whenever the escaped one did. */
+    if (structured > doc.last) (void)notes_at(out, structured, note, RAW_QUOTE, comma);
     note_splice(out, doc.last, escaped);
     return 1;
 }
@@ -136,4 +146,26 @@ McpNoteCarry mcp_text_note_carry(Strbuf *out, size_t from, const char *note, int
     if (!doc.last) return MCP_NOTE_NOT_A_DOCUMENT;
     int placed = sarif ? carry_in_sarif(out, doc, note) : carry_in_json(out, from, doc, note);
     return placed ? MCP_NOTE_CARRIED : MCP_NOTE_DROPPED;
+}
+
+McpNoteCarry mcp_text_note_carry_member(Strbuf *out, const char *member, const char *note,
+                                        int sarif) {
+    if (!note || !*note || out->len == 0) return MCP_NOTE_NOT_A_DOCUMENT;
+    sb_cstr(out);
+    JsonStr raw;
+    if (!json_walk_find((JsonStr){out->buf, out->len}, member, &raw) ||
+        raw.len < sizeof(SHORTEST_DOCUMENT) - 1 || raw.ptr[0] != '"')
+        return MCP_NOTE_NOT_A_DOCUMENT;
+    size_t open_at = (size_t)(raw.ptr - out->buf);
+    DocSpan doc = {open_at + 1, open_at + raw.len - 2};
+    if (out->buf[doc.first] != '{' || out->buf[doc.last] != '}') return MCP_NOTE_NOT_A_DOCUMENT;
+    int placed = sarif ? carry_in_sarif(out, doc, note)
+                       : notes_at(out, doc.last, note, TEXT_QUOTE, doc.last - doc.first > 1);
+    return placed ? MCP_NOTE_CARRIED : MCP_NOTE_DROPPED;
+}
+
+int mcp_text_note_plain(const char *s) {
+    for (; *s; s++)
+        if (*s == '"' || *s == '\\' || (unsigned char)*s < ' ') return 0;
+    return 1;
 }

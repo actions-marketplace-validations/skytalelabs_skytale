@@ -6,8 +6,8 @@
 
 
 #define SKYTALE_PROTOCOL_FMT_MAJOR 5
-#define SKYTALE_PROTOCOL_FMT_MINOR 0
-#define SKYTALE_PROTOCOL_FMT_FLOOR 0
+#define SKYTALE_PROTOCOL_FMT_MINOR 1
+#define SKYTALE_PROTOCOL_FMT_FLOOR 1
 
 /* The client's config file, spelled the way a user types it. */
 #define SKYTALE_CLIENT_CONFIG_PATH "~/.skytale/config"

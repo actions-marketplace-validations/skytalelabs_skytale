@@ -26,4 +26,13 @@ typedef enum {
  * `note` must need no JSON escaping. */
 McpNoteCarry mcp_text_note_carry(Strbuf *out, size_t from, const char *note, int sarif);
 
+/* The same for the document inside the JSON string member `member` of `out`,
+ * which is how the command line is answered with its report (skytale_cli.h). */
+McpNoteCarry mcp_text_note_carry_member(Strbuf *out, const char *member, const char *note,
+                                        int sarif);
+
+/* 1 when `s` can be spliced into a JSON string unescaped; the usage sentence
+ * may carry the server's refusal verbatim. */
+int mcp_text_note_plain(const char *s);
+
 #endif /* SKYTALE_MCP_TEXT_NOTE_H */

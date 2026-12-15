@@ -152,19 +152,11 @@ static void relay_index_tool(const SkytaleRouter *r, JsonRpcReq *req, const char
     else relay_to_planner(r, req, line, len, out);
 }
 
-/* 1 when `s` can be spliced into a JSON string unescaped; the usage sentence
- * may carry the server's refusal verbatim. */
-static int needs_no_escaping(const char *s) {
-    for (; *s; s++)
-        if (*s == '"' || *s == '\\' || (unsigned char)*s < ' ') return 0;
-    return 1;
-}
-
 /* The host's note on this answer: the ledger miss, then the allowance note.
  * Bare for a document, escaped for prose; each empty when there is nothing to say. */
 static void answer_note(const SkytaleRouter *r, Strbuf *sentence, Strbuf *escaped) {
     const char *ledger = snapshot_ledger_note_sentence(r->ledger);
-    const char *usage = r->usage_note && needs_no_escaping(r->usage_note) ? r->usage_note : "";
+    const char *usage = r->usage_note && mcp_text_note_plain(r->usage_note) ? r->usage_note : "";
     if (ledger) {
         sb_adds(sentence, ledger);
         sb_adds(escaped, snapshot_ledger_note_escaped(r->ledger));

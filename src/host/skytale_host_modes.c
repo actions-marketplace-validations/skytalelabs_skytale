@@ -9,6 +9,7 @@
 #include "keys_hash_cache.h"
 #include "machine_id.h"
 #include "mcp_response.h"
+#include "mcp_text_note.h"
 #include "snapshot_ledger.h"
 #include "skytale_host_net.h"
 #include "warmup_cache.h"
@@ -110,9 +111,22 @@ static void write_ci_files(const SkytaleCli *cli, JsonStr doc, FILE *err) {
     }
 }
 
+/* The allowance note (usage_notice.h) inside a document report, so a JSON or SARIF
+ * consumer reads a refusal; one with no place for it goes on stderr instead. */
+static void note_the_report(SkytaleHost *h, const SkytaleCli *cli, Strbuf *answer) {
+    if (!cli || !(cli->json || cli->sarif)) return;
+    skytale_host_usage_note(h);
+    if (!h->usage_note[0]) return;
+    const char *note = h->usage_note;
+    if (!mcp_text_note_plain(note) ||
+        mcp_text_note_carry_member(answer, "report", note, cli->sarif) != MCP_NOTE_CARRIED)
+        (void)fprintf(h->err, "%s\n", note);
+}
+
 /* One command-line method through the planner: its report on stdout and its status,
- * else SKYTALE_EXIT_INCOMPLETE. `ci` is a `--ci` run's command line, else NULL. */
-static int run_cli_method(SkytaleHost *h, const Strbuf *req, const char *what, const SkytaleCli *ci) {
+ * else SKYTALE_EXIT_INCOMPLETE. `cli` is a search's command line, else NULL. */
+static int run_cli_method(SkytaleHost *h, const Strbuf *req, const char *what,
+                          const SkytaleCli *cli) {
     Strbuf resp, text;
     sb_init(&resp); sb_init(&text);
     char err[256];
@@ -122,18 +136,22 @@ static int run_cli_method(SkytaleHost *h, const Strbuf *req, const char *what, c
     const PlannerCallReply reply = {&resp, err, sizeof(err)};
     if (skytale_host_call(h, &call, &reply) != 0) {
         (void)fprintf(h->err, "%s failed: %s\n", what, err);
+        note_the_report(h, cli, &text);
         goto done;
     }
     sb_cstr(&resp);
-    int code = mcp_result_text(&resp, &text)
-                   ? skytale_cli_print_answer(h->out, h->err, (JsonStr){text.buf, text.len})
-                   : -1;
+    /* The note is taken even from an answer that is no report, so a refusal
+     * the searches were given still says why. */
+    int answered = mcp_result_text(&resp, &text);
+    note_the_report(h, cli, &text);
+    int code = -1;
+    if (answered) code = skytale_cli_print_answer(h->out, h->err, (JsonStr){text.buf, text.len});
     if (code < 0) {
         (void)fprintf(h->err, "%s failed: %s\n", what, resp.buf);
         goto done;
     }
     rc = code;
-    if (ci) write_ci_files(ci, (JsonStr){text.buf, text.len}, h->err);
+    if (cli && cli->ci) write_ci_files(cli, (JsonStr){text.buf, text.len}, h->err);
 done:
     sb_free(&resp); sb_free(&text);
     return rc;
@@ -171,13 +189,13 @@ void skytale_host_usage_note(SkytaleHost *h) {
     search_service_usage_reset(h->searches);
 }
 
-/* The allowance note, where the ledger note goes. A text report already ends
- * with a refusal's own line, so only the nearly-spent note is added to one. */
+/* The allowance note after a text report, where the ledger note goes: a document
+ * answer took it already (note_the_report), and a refusal is the report's own line. */
 static void print_usage_note(SkytaleHost *h, const SkytaleCli *cli) {
-    int document = cli->json || cli->sarif;
+    if (cli->json || cli->sarif) return;
     skytale_host_usage_note(h);
-    if (!h->usage_note[0] || (h->usage_refused && !document)) return;
-    (void)fprintf(document ? h->err : h->out, "%s\n", h->usage_note);
+    if (!h->usage_note[0] || h->usage_refused) return;
+    (void)fprintf(h->out, "%s\n", h->usage_note);
 }
 
 /* One search and its status; a file that cannot be read is not checked. */
@@ -189,7 +207,7 @@ static int search_once(SkytaleHost *h, const SkytaleCli *cli) {
     if (!skytale_cli_query_request(&req, cli, read_all, &bad)) {
         (void)fprintf(h->err, "cannot read %s\n", bad);
     } else {
-        rc = run_cli_method(h, &req, "audit", cli->ci ? cli : NULL);
+        rc = run_cli_method(h, &req, "audit", cli);
     }
     sb_free(&req);
     return rc;
