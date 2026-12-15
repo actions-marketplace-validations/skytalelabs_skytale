@@ -29,7 +29,7 @@ typedef struct {
      * has not, and its first answer tells the client its tools changed. */
     int *session_open;
     const char *version;
-    const char *host_tools;     /* get_usage's and feedback's catalogue entries */
+    const char *host_tools;     /* the catalogue entries of the tools the host answers */
     const char *last_error;     /* read after a failed send_keys */
     /* One authed probe of the server, whose verdict health reports. */
     ServerProbe (*probe_up)(void *ctx);

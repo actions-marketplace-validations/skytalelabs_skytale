@@ -21,7 +21,9 @@
 #include "key_serialization.h"
 #include "slow_transfer.h"
 #include "feedback_tool.h"
+#include "news_host_tool.h"
 #include "usage_tool.h"
+#include "xalloc.h"
 
 #define PRODUCT CLIENT_PRODUCT_SKYTALE
 
@@ -36,10 +38,10 @@ long skytale_host_now_ms(void *ctx) {
     return ts.tv_sec * 1000L + ts.tv_nsec / 1000000L;
 }
 
-static void post_headers(HdrSet *hdrs, const char *api_key) {
+static void post_headers(HdrSet *hdrs, const ClientIdentity *id) {
     hdr_reset(hdrs);
     hdr_addf(hdrs, "Content-Type: application/msgpack");
-    search_auth_headers(hdrs, api_key);
+    search_auth_headers_for(hdrs, id->api_key, id->index);
     hdr_addf(hdrs, "X-Client-Version: %s", SKYTALE_VERSION);
 }
 
@@ -56,7 +58,7 @@ static int keys_post(void *ctx, const char *url, const uint8_t *body, size_t len
                      KeysReply *reply) {
     SkytaleHost *h = ctx;
     HdrSet hdrs;
-    post_headers(&hdrs, h->identity.api_key);
+    post_headers(&hdrs, &h->identity);
     SlowTransfer prog;
     slow_transfer_init(&prog, KEY_UPLOAD_LABEL, 0, SLOW_TRANSFER_REPORT_STEP, h->err);
     EgressRequest req = {0};
@@ -92,7 +94,7 @@ static int get_authed(void *ctx, const char *url, CurlBuf *resp, long timeout) {
     SkytaleHost *h = ctx;
     HdrSet hdrs;
     hdr_reset(&hdrs);
-    search_auth_headers(&hdrs, h->identity.api_key);
+    search_auth_headers_for(&hdrs, h->identity.api_key, h->identity.index);
     EgressRequest req = {0};
     req.url = url;
     req.headers = hdrs.ptr;
@@ -187,12 +189,33 @@ static int feedback_post(void *ctx, const uint8_t *body, size_t len, CurlBuf *re
 }
 
 int skytale_host_tool_claims(JsonStr name) {
-    return usage_tool_claims(name) || feedback_tool_claims(name);
+    return usage_tool_claims(name) || feedback_tool_claims(name) || news_host_tool_claims(name);
+}
+
+static int news_forward(void *ctx, const char *line, size_t len, Strbuf *out, char *err,
+                        size_t err_cap) {
+    const PlannerCallRequest req = {line, len, 0};
+    const PlannerCallReply reply = {out, err, err_cap};
+    return skytale_host_call(ctx, &req, &reply);
+}
+
+/* news: the news index's own host, started by the first call, then its index. */
+static void host_news_tool(SkytaleHost *h, JsonRpcReq *req, Strbuf *out) {
+    SkytaleHost *news = skytale_host_news(h);
+    if (!news) {
+        mcp_error_text_result(out, req->id, "The news search could not start.");
+    } else if (skytale_host_require_index(news) != 0) {
+        mcp_text_result(out, req->id, news->index_error, strlen(news->index_error));
+    } else {
+        const NewsHostToolDeps deps = {.forward = news_forward, .ctx = news};
+        handle_news_host_tool(req, out, &deps);
+    }
 }
 
 void skytale_host_tool(void *ctx, JsonRpcReq *req, Strbuf *out) {
     SkytaleHost *h = ctx;
-    if (feedback_tool_claims(req->param_name)) handle_feedback_tool(req, out, &h->feedback);
+    if (news_host_tool_claims(req->param_name)) host_news_tool(h, req, out);
+    else if (feedback_tool_claims(req->param_name)) handle_feedback_tool(req, out, &h->feedback);
     else handle_usage_tool(req, out, &h->usage);
 }
 
@@ -243,7 +266,8 @@ static uint64_t wall_clock(void *ctx) {
 
 KeysLifecycle skytale_host_keys(SkytaleHost *h) {
     KeysLifecycle k = {
-        .data_dir = h->identity.data_dir, .server_url = h->identity.server_url,
+        .data_dir = h->identity.data_dir, .key_dir = h->identity.key_dir,
+        .server_url = h->identity.server_url,
         .uuid = h->identity.uuid, .product = PRODUCT, .keys_hash = h->identity.keys_hash,
         .last_error = h->last_error, .last_error_cap = sizeof(h->last_error),
         .log = h->err, .retry_delay = &h->backoff,
@@ -251,8 +275,8 @@ KeysLifecycle skytale_host_keys(SkytaleHost *h) {
         .deps = {.serialize = skytale_serialize_eval_keys, .post = keys_post,
                  .verify = verify_keys, .restamp = restamp_search, .now = wall_clock,
                  .crypto_ensure = skytale_crypto_ensure,
-                 .egress_pinned = egress_pins_keys_hash,
-                 .egress_adopt = egress_adopt_keys_hash,
+                 .egress_pinned = h->beside ? egress_second_pins_keys_hash : egress_pins_keys_hash,
+                 .egress_adopt = h->beside ? egress_second_adopt_keys_hash : egress_adopt_keys_hash,
                  .sleep_ms = backoff_delay_usleep, .ctx = h},
     };
     return k;
@@ -472,17 +496,31 @@ static SearchServiceDeps searches_deps(SkytaleHost *h) {
         .resend_keys = searches_resend_keys, .ctx = h};
 }
 
+/* The policy is pinned once, by the first host: the news host beside it adds
+ * only where its own key upload's hash is kept. */
+static void pin_egress(SkytaleHost *h) {
+    char kh_path[700];
+    (void)snprintf(kh_path, sizeof(kh_path), "%s/egress_keys_hash", h->identity.data_dir);
+    if (h->beside) {
+        egress_set_second_keys_hash_store(kh_path);
+        return;
+    }
+    /* The API key is the one credential this client sends. */
+    egress_set_policy(h->identity.server_url, h->identity.uuid, SKYTALE_VERSION,
+                      h->identity.api_key, h->offline);
+    egress_pin_index(h->identity.index ? h->identity.index : client_product_index(PRODUCT));
+    egress_pin_second_index(h->second_index ? h->second_index : "");
+    egress_pin_routes(h->routes);
+    egress_set_keys_hash_store(kh_path);
+}
+
 /* The egress policy pins the one server this client may send to. The search
  * transport and warmup read only the identity and snapshot handed in here. */
 int skytale_host_init(SkytaleHost *h, const EgressPolicyEnv *policy) {
     h->snapshot = (SnapshotState)SNAPSHOT_STATE_INIT;
     h->search = (SearchTransport)SEARCH_TRANSPORT_INIT;
     h->policy = *policy;
-    /* The API key is the one credential this client sends. */
-    egress_set_policy(h->identity.server_url, h->identity.uuid, SKYTALE_VERSION,
-                      h->identity.api_key, h->offline);
-    egress_pin_index(client_product_index(PRODUCT));
-    egress_pin_routes(h->routes);
+    pin_egress(h);
     h->search.identity = &h->identity;
     h->search.snapshot = &h->snapshot;
     h->search.version = SKYTALE_VERSION;
@@ -493,15 +531,12 @@ int skytale_host_init(SkytaleHost *h, const EgressPolicyEnv *policy) {
     if (!h->perform) h->perform = egress_perform;
     if (!h->entropy) h->entropy = install_uuid_urandom;
     search_channel_set_timeout(&h->search.ch, policy->search_timeout_s);
-    char kh_path[700];
-    (void)snprintf(kh_path, sizeof(kh_path), "%s/egress_keys_hash", h->identity.data_dir);
-    egress_set_keys_hash_store(kh_path);
     backoff_delay_init(&h->backoff, policy->jitter_seed);
     timing_clock_init(&h->timing, policy->timing_enabled);
     h->timing.log = h->err;
     h->warmup = (WarmupFetch){
         .server_url = h->identity.server_url, .api_key = h->identity.api_key,
-        .data_dir = h->identity.data_dir, .client_release = SKYTALE_VERSION, .product = PRODUCT,
+        .index = h->identity.index, .data_dir = h->identity.data_dir, .client_release = SKYTALE_VERSION, .product = PRODUCT,
         .compat_too_new = client_install_command(PRODUCT),
         .err = h->err, .snapshot = &h->snapshot, .last_error = h->last_error,
         .last_error_len = sizeof(h->last_error),
@@ -513,8 +548,9 @@ int skytale_host_init(SkytaleHost *h, const EgressPolicyEnv *policy) {
                                .last_error = h->last_error};
     h->feedback = (FeedbackToolDeps){.post = feedback_post, .ctx = h,
                                      .client_version = SKYTALE_VERSION, .last_error = h->last_error};
-    (void)snprintf(h->host_tools, sizeof(h->host_tools), "%s%s", usage_tool_list_entries(),
-                   feedback_tool_list_entries());
+    (void)snprintf(h->host_tools, sizeof(h->host_tools), "%s%s%s", usage_tool_list_entries(),
+                   feedback_tool_list_entries(),
+                   h->second_index ? news_host_tool_list_entry() : "");
     h->multi = egress_multi_open(SEARCH_SERVICE_SLOTS);
     SearchServiceDeps deps = searches_deps(h);
     h->searches = search_service_new(&deps);
@@ -529,7 +565,44 @@ int skytale_host_start_planner(SkytaleHost *h, const char *path) {
         .trace_states = (uint8_t)h->policy.trace_states,
         .update_pending = (uint8_t)auto_update_pending(&h->auto_update)};
     if (h->entropy(init.mint_key, PLANNER_KEY_LEN) != 0) return -1;
+    (void)snprintf(h->planner_path, sizeof(h->planner_path), "%s", path);
     return planner_link_start(&h->link, path, &init, h->entropy);
+}
+
+/* The first host's identity under the news index's name and data directory,
+ * with no key upload recorded yet: that record is one index's. */
+static void news_identity(const SkytaleHost *h, ClientIdentity *id) {
+    *id = h->identity;
+    id->keys_hash[0] = '\0';
+    id->key_upload = (KeysUpload){0};
+    (void)client_identity_use_index(id, h->second_index);
+}
+
+SkytaleHost *skytale_host_news(SkytaleHost *h) {
+    if (h->news || !h->second_index) return h->news;
+    SkytaleHost *news = xcalloc(1, sizeof(*news));
+    news->beside = h;
+    news->out = h->out;
+    news->err = h->err;
+    news->perform = h->perform;
+    news->entropy = h->entropy;
+    news->offline = h->offline;
+    news->routes = h->routes;
+    news->snapshot_pubkey = h->snapshot_pubkey;
+    news_identity(h, &news->identity);
+    h->news = news;
+    /* Either failure takes the one way down, which also stops a planner that did start. */
+    int failed = skytale_host_init(news, &h->policy) != 0;
+    failed += skytale_host_start_planner(news, h->planner_path) != 0;
+    if (failed) skytale_host_news_stop(h);
+    return h->news;
+}
+
+void skytale_host_news_stop(SkytaleHost *h) {
+    if (!h->news) return;
+    planner_link_stop(&h->news->link);
+    free(h->news);
+    h->news = NULL;
 }
 
 void skytale_host_planner_path(const char *exe_dir, char *out, size_t out_len) {

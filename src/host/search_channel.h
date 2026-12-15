@@ -28,11 +28,14 @@ typedef struct {
     const char *keys_hash;
     const char *snapshot_hash;
     const char *version;
+    const char *index;   /* X-Skytale-Index; NULL sends the egress policy's pinned one */
 } SearchIdentity;
 
 /* Authorization when there is an API key, and X-Skytale-Index when the
  * egress policy pins one. Every authenticated request starts from these. */
 void search_auth_headers(HdrSet *h, const char *api_key);
+/* The same, naming `index`, the policy's second one; NULL names the pinned one. */
+void search_auth_headers_for(HdrSet *h, const char *api_key, const char *index);
 
 
 /* The one definition of the /hop header set, used by every /hop call. */

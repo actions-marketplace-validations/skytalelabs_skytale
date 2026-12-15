@@ -85,7 +85,14 @@ The same binary works from the command line.
 
 # only what a change adds
 git diff main | ~/.skytale/bin/skytale search -
+
+# a bespoke cyber news feed for your tech stack: new stories only
+~/.skytale/bin/skytale --digest --news ~/.skytale/stack.txt
 ```
+
+Put the news feed on a timer and it comes to you:
+[examples/news](examples/news) has a stack file to fill in and a ready
+cron line, systemd timer, launchd agent and Claude Code hook.
 
 Add `--json` or `--sarif` for a machine-readable report.
 [CLI.md](docs/CLI.md) has every flag.
@@ -148,6 +155,7 @@ open-source software, rebuilt from the upstream feeds every day.
 | **Malicious packages** | Reported as malware: something to remove, not upgrade. |
 | **Vulnerable code by its fingerprint** | Vulnerable library code that was copied into your own files. |
 | **Leaked secrets and dangerous calls** | Token-like strings matched against published key formats, and risky calls such as `yaml.load` or `shell=True`. |
+| **Your own cyber news feed** | A bespoke cyber news feed for your tech stack: the exploited flaws, vendor advisories, malicious packages and breaches that name what you run, and nothing else. |
 | **Operating system packages** | What a Dockerfile installs with apt, apk or zypper; a dnf or yum install is listed as unchecked. |
 
 **Files it reads**

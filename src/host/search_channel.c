@@ -21,9 +21,13 @@ void hdr_addf(HdrSet *h, const char *fmt, ...) {
 }
 
 void search_auth_headers(HdrSet *h, const char *api_key) {
+    search_auth_headers_for(h, api_key, NULL);
+}
+
+void search_auth_headers_for(HdrSet *h, const char *api_key, const char *index) {
     if (api_key[0])
         hdr_addf(h, "Authorization: Bearer %s", api_key);
-    const char *index = egress_policy_index();
+    if (!index) index = egress_policy_index();
     if (index[0])
         hdr_addf(h, "X-Skytale-Index: %s", index);
 }
@@ -32,7 +36,7 @@ void search_auth_headers(HdrSet *h, const char *api_key) {
 void search_headers(HdrSet *h, const SearchIdentity *id) {
     hdr_reset(h);
     hdr_addf(h, "Content-Type: application/octet-stream");
-    search_auth_headers(h, id->api_key);
+    search_auth_headers_for(h, id->api_key, id->index);
     if (id->keys_hash[0])
         hdr_addf(h, "X-Keys-Hash: %s", id->keys_hash);
     hdr_addf(h, "X-Client-Version: %s", id->version);

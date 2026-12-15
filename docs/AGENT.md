@@ -38,6 +38,8 @@ session and it is there. Ask in plain words and the agent picks the tool:
 - "What is GHSA-xxxx-xxxx-xxxx and how do I fix it?" It calls `get` for
   the advisory a finding names, then `expand` for its aliases, weakness
   classes and fix commits.
+- "Any security news about nginx, openssl or tailscale this week?" It
+  calls `news` with those names.
 - "How much credit is left?" It calls `get_usage`.
 - "Which snapshot did that search run against?" It calls `info`.
 - "That finding is wrong, report it." It calls `feedback`, which it sends
@@ -86,6 +88,7 @@ The other tools:
 |---|---|---|
 | `get` | The `handle` of an advisory a finding returned, and a `part`: `full`, `lead` or `section:<n>`. | The advisory's text. |
 | `expand` | A `handle` and an `edge`: `advisory`, `cwe` or `fix_commit`. | Its ids and aliases, its weakness classes, or the commits that fixed it. |
+| `news` | `names`: products, packages or CVE ids, one a line or comma separated. | A bespoke cyber news feed for that stack: the news of the last 30 days that mentions them, newest first. |
 | `get_usage` | Nothing. | The plan, the share of credit used and when it resets. |
 | `info` | Nothing. | How the search is kept private, and which snapshot of the advisory data it ran against. |
 | `health` | Nothing. | Whether the service answers, and how fast. |

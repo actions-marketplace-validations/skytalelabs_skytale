@@ -1,0 +1,7 @@
+[Unit]
+Description=A cyber news feed for your tech stack (Skytale)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.skytale/bin/skytale --digest --news %h/.skytale/stack.txt
+StandardOutput=append:%h/cyber-news.txt

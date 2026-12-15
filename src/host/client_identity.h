@@ -7,10 +7,17 @@
 #include "keys_hash_cache.h"
 #include "keys_upload_state.h"
 
+/* Room for a directory path. */
+#define CLIENT_DIR_CAP 512
+
 typedef struct {
     char api_key[512];
     char server_url[512];
-    char data_dir[512];
+    char data_dir[CLIENT_DIR_CAP];
+    /* Where the secret key and the install id live: data_dir, until an index moves that. */
+    char key_dir[CLIENT_DIR_CAP];
+    /* The index this identity's requests name; NULL names the egress policy's pinned one. */
+    const char *index;
     char uuid[128];
     char keys_hash[KEYS_HASH_HEX_LEN + 1];
     /* When this process may upload computation keys again. */
@@ -21,5 +28,12 @@ typedef struct {
  * data dir owner-only. Mints no uuid. */
 void client_identity_set_paths(ClientIdentity *id, const char *data_dir,
                                const char *server_url, const char *api_key);
+
+/* Names `index` on this identity's requests and moves the data dir to its
+ * `index` subdirectory, created owner-only: the warmup and the record of the
+ * key upload are one index's. The secret key and install id stay in key_dir.
+ * `index` is borrowed. 0, nothing changed, for a name that is no single path
+ * component. */
+int client_identity_use_index(ClientIdentity *id, const char *index);
 
 #endif

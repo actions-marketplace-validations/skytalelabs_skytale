@@ -31,6 +31,27 @@ void egress_policy_pin_index(EgressPolicy *p, const char *index) {
     (void)snprintf(p->index, sizeof(p->index), "%s", index);
 }
 
+void egress_policy_pin_second_index(EgressPolicy *p, const char *index) {
+    if (p->second_pinned) return;      /* first caller wins */
+    p->second_pinned = 1;
+    if (strcmp(index, p->index) != 0)
+        (void)snprintf(p->second_index, sizeof(p->second_index), "%s", index);
+}
+
+/* The header that names a request's index, with the space egress admits after it. */
+#define INDEX_HEADER "X-Skytale-Index:"
+
+int egress_names_second_index(const EgressPolicy *p, const EgressRequest *req) {
+    for (int i = 0; p->second_index[0] && req->headers && req->headers[i]; i++) {
+        const char *v = req->headers[i];
+        if (strncmp(v, INDEX_HEADER, sizeof(INDEX_HEADER) - 1) != 0) continue;
+        v += sizeof(INDEX_HEADER) - 1;
+        while (*v == ' ') v++;
+        if (strcmp(v, p->second_index) == 0) return 1;
+    }
+    return 0;
+}
+
 void egress_policy_pin_routes(EgressPolicy *p, unsigned routes) {
     if (p->routes_pinned) return;      /* first caller wins */
     p->routes_pinned = 1;

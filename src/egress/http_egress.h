@@ -104,6 +104,8 @@ typedef enum {
  * reply or computed from a body it sent. A base longer than
  * EGRESS_BASE_MAX is refused, never truncated. */
 #define EGRESS_BASE_MAX 256
+/* Room for an index name. */
+#define EGRESS_INDEX_CAP 32
 
 typedef struct {
     /* The caller's "scheme://host[:port]", copied so its owner cannot
@@ -112,7 +114,7 @@ typedef struct {
     char uuid[128];
     char version[64];
     char bearer[600];  /* "Bearer <api_key>", the only one allowed */
-    char index[32];    /* exact X-Skytale-Index, or "" -> refuse */
+    char index[EGRESS_INDEX_CAP];  /* exact X-Skytale-Index, or "" -> refuse */
     /* First caller wins, so later code cannot re-pin these. */
     int pinned;
     int index_pinned;
@@ -121,9 +123,12 @@ typedef struct {
     /* The EgressRoute set this run may use; none until pinned. */
     unsigned routes;
     int routes_pinned;
+    /* A second index one process may also name, or "": exact, like `index`. */
+    char second_index[EGRESS_INDEX_CAP];
+    int second_pinned;
 } EgressPolicy;
 
-#define EGRESS_POLICY_INIT { {0}, {0}, {0}, {0}, {0}, 0, 0, 0, 0, 0 }
+#define EGRESS_POLICY_INIT { {0}, {0}, {0}, {0}, {0}, 0, 0, 0, 0, 0, {0}, 0 }
 
 /* The echoed X-Snapshot-Id and X-Keys-Hash headers are pinned to these, so
  * no caller can substitute other bytes. */
@@ -149,9 +154,13 @@ typedef struct {
     EgressPolicy policy;
     EgressCapture capture;
     EgressTls tls;
+    /* What egress read or sent under the second index: each index has its
+     * own snapshot and its own key upload, so neither can stand in for the other. */
+    EgressCapture second;
 } EgressPins;
 
-#define EGRESS_PINS_INIT { EGRESS_POLICY_INIT, EGRESS_CAPTURE_INIT, EGRESS_TLS_INIT }
+#define EGRESS_PINS_INIT \
+    { EGRESS_POLICY_INIT, EGRESS_CAPTURE_INIT, EGRESS_TLS_INIT, EGRESS_CAPTURE_INIT }
 
 /* The inputs a policy is fixed from. */
 typedef struct {
@@ -172,6 +181,10 @@ void egress_set_policy(const char *server, const char *uuid,
 /* Pin X-Skytale-Index; "" sends none. A second call is ignored. */
 void egress_pin_index(const char *index);
 
+/* Pin a second index this process may also name in X-Skytale-Index. "" or
+ * the first index's own name pins none. A second call is ignored. */
+void egress_pin_second_index(const char *index);
+
 /* Pin the routes this run may use. A second call is ignored. */
 void egress_pin_routes(unsigned routes);
 const char *egress_policy_index(void);
@@ -179,6 +192,11 @@ const char *egress_policy_index(void);
 
 /* Where egress persists the keys-hash it computes. Loads any prior value. */
 void egress_set_keys_hash_store(const char *path);
+
+/* The same three for requests that name the second index. */
+void egress_set_second_keys_hash_store(const char *path);
+int egress_second_pins_keys_hash(const char *hex);
+int egress_second_adopt_keys_hash(const char *hex);
 
 /* 1 if X-Keys-Hash is pinned to exactly `hex`. */
 int egress_pins_keys_hash(const char *hex);

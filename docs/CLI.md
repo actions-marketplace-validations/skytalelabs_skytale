@@ -153,6 +153,14 @@ whose staged change adds a vulnerable package:
       2) echo "the search did not complete: not checked" >&2 ;;
     esac
 
+**Every morning.** A cyber news feed for your tech stack, from cron:
+list what you run in `~/.skytale/stack.txt`, one name a line, and each
+weekday at 08:00 the new stories are appended to a file. A run with
+nothing new prints nothing. `examples/news/` has this line and a systemd
+timer, a launchd agent and a Claude Code hook.
+
+    0 8 * * 1-5 $HOME/.skytale/bin/skytale --digest --news $HOME/.skytale/stack.txt >> $HOME/cyber-news.txt 2>&1
+
 **Someone else's pull request.** Before you check it out:
 
     gh pr diff 482 | ~/.skytale/bin/skytale search -
@@ -222,6 +230,9 @@ What to search. `-` in place of a file reads standard input.
 | `--code <file>` | The file is one source file. |
 | `--diff <file>` | The file is a unified diff. |
 | `--files-from <list>` | Search every file the list names, one path per line, in one run. Each report follows a `== <path>` line, as text. The exit status is 1 if any file has a finding, else 2 if any was not checked. |
+| `--news <file>` | Cyber security news about the names in the file, one a line: products, packages or CVE ids. |
+| `--digest` | With `--news` or a manifest: only the news not shown before, one line a story. Nothing new prints nothing. |
+| `--seen <file>` | With `--digest`: where the stories already shown are remembered. Kept with the index data when absent. |
 | `--filename <name>` | The name the format or the language is read from, for standard input or a file whose own name says nothing. |
 | `--language <lang>` | With `--code`: `python`, `javascript`, `rust`, `c` or `cpp`. Read from the file name when absent. |
 

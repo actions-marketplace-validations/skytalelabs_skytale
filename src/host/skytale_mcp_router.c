@@ -210,7 +210,9 @@ static void method_tools_call(const SkytaleRouter *r, JsonRpcReq *req, Strbuf *o
         return;
     }
     switch (row->id) {
-    case MCP_TOOL_SKYTALE_SEARCH: relay_search(r, req, line, len, out); break;
+    case MCP_TOOL_SKYTALE_SEARCH:
+        relay_search(r, req, line, len, out);
+        break;
     case MCP_TOOL_GET:
     case MCP_TOOL_EXPAND: relay_index_tool(r, req, line, len, out); break;
     case MCP_TOOL_CONNECT: tool_connect(r, req, out); break;

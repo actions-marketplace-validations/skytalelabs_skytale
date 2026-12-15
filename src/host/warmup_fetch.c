@@ -194,7 +194,7 @@ void warmup_fetch_cleanup_caches(WarmupFetch *w) {
 
 void warmup_fetch_headers(WarmupFetch *w, const SlowTransfer *prog, HdrSet *h) {
     hdr_reset(h);
-    search_auth_headers(h, w->api_key);
+    search_auth_headers_for(h, w->api_key, w->index);
     char snap_id[SNAPSHOT_ID_CAP];
     if (snapshot_state_id_copy(w->snapshot, snap_id, sizeof(snap_id)))
         hdr_addf(h, "X-Snapshot-Id: %s", snap_id);

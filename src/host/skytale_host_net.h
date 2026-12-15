@@ -20,6 +20,17 @@ int skytale_host_init(SkytaleHost *h, const EgressPolicyEnv *policy);
  * handle key). 0 once it is ready, -1 on failure. */
 int skytale_host_start_planner(SkytaleHost *h, const char *path);
 
+/* The news index's host inside an MCP session's process, started on the first
+ * news call: its own data directory, snapshot, planner process and key upload.
+ * It shares the secret key, the install id and the one egress, whose policy
+ * admits the news index's name beside the first and keeps each index's
+ * snapshot id and keys hash apart. NULL when `h` pins no second index, or the
+ * planner cannot start. Its index loads on first use. */
+SkytaleHost *skytale_host_news(SkytaleHost *h);
+
+/* Stop the news host's planner and free it; nothing when none was started. */
+void skytale_host_news_stop(SkytaleHost *h);
+
 /* Fetch the warmup (the planner receives it through the load hook) and mark
  * the index loaded. Returns warmup_load.h's verdict. */
 WarmupLoadStatus skytale_host_load_index(SkytaleHost *h);

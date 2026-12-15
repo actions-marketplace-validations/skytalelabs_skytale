@@ -33,6 +33,18 @@ void egress_set_keys_hash_store(const char *path) {
     egress_capture_open_keys_hash(&egress_pins()->capture, path);
 }
 
+int egress_second_pins_keys_hash(const char *hex) {
+    return egress_capture_pins_keys_hash(&egress_pins()->second, hex);
+}
+
+int egress_second_adopt_keys_hash(const char *hex) {
+    return egress_capture_adopt_keys_hash(&egress_pins()->second, hex);
+}
+
+void egress_set_second_keys_hash_store(const char *path) {
+    egress_capture_open_keys_hash(&egress_pins()->second, path);
+}
+
 void egress_set_policy(const char *server, const char *uuid,
                        const char *version, const char *api_key, int offline) {
     const EgressPolicySpec spec = {server, uuid, version, api_key};
@@ -49,6 +61,10 @@ void egress_pin_routes(unsigned routes) {
 
 void egress_pin_index(const char *index) {
     egress_policy_pin_index(&egress_pins()->policy, index);
+}
+
+void egress_pin_second_index(const char *index) {
+    egress_policy_pin_second_index(&egress_pins()->policy, index);
 }
 
 /* The one plaintext body kind goes only to the feedback path, size-bounded. */
@@ -466,7 +482,9 @@ CURLcode egress_perform(const EgressRequest *req, CurlBuf *resp) {
     if (hdrs) curl_slist_free_all(hdrs);
     curl_easy_cleanup(c);
     if (res == CURLE_OK) {
-        EgressCapture *cap = &egress_pins()->capture;
+        EgressPins *pins = egress_pins();
+        EgressCapture *cap = egress_names_second_index(&pins->policy, req) ? &pins->second
+                                                                          : &pins->capture;
         egress_capture_from_response(cap, req->url, resp);
         egress_capture_from_upload(cap, req->url, req, resp);
     }

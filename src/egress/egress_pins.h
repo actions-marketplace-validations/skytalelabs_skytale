@@ -18,6 +18,14 @@ void egress_policy_init(EgressPolicy *p, const EgressPolicySpec *spec);
 /* "" is a pin too (no header is sent); a second call is ignored. */
 void egress_policy_pin_index(EgressPolicy *p, const char *index);
 
+/* Pin a second index the process may also name; "" or the first index's
+ * name pins none. A second call is ignored. */
+void egress_policy_pin_second_index(EgressPolicy *p, const char *index);
+
+/* 1 when `req` carries X-Skytale-Index with exactly the second index: its
+ * snapshot id, keys hash and warmup size are then the second capture's. */
+int egress_names_second_index(const EgressPolicy *p, const EgressRequest *req);
+
 /* Pin the routes the run may use; a second call is ignored. */
 void egress_policy_pin_routes(EgressPolicy *p, unsigned routes);
 

@@ -53,7 +53,10 @@ typedef struct {
 /* Passed by value; strings and buffers are borrowed. keys_hash is the
  * KEYS_HASH_HEX_LEN + 1 byte buffer the search identity reads. */
 typedef struct {
+    /* The record of this index's upload: the cached hash and the cooldown marker. */
     const char *data_dir;
+    /* The secret key and the protocol it was minted under; data_dir when one index is served. */
+    const char *key_dir;
     const char *server_url;
     const char *uuid;
     ClientProduct product;   /* whose config path and installer a 401/426 names */

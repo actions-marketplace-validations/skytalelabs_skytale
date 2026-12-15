@@ -1,5 +1,6 @@
 /* The header allowlist and the value rule behind each name. */
 #include "egress_header_policy.h"
+#include "egress_pins.h"
 #include "egress_url_policy.h"
 
 #include <stdio.h>
@@ -47,13 +48,19 @@ static const char *const JSON_CONTENT_TYPE[] = {"application/json", NULL};
 /* A resume offset only: "bytes=<digits>-" with at most 12 digits, capped at
  * the size the server published once known, so the number cannot carry
  * chosen data. */
-static int range_ok(const EgressPins *pins, const char *v) {
+/* The policy, and the capture of the index the request names. */
+typedef struct {
+    const EgressPolicy *policy;
+    const EgressCapture *capture;
+} PinView;
+
+static int range_ok(const PinView *pins, const char *v) {
     if (strncmp(v, "bytes=", 6) != 0) return 0;
     const char *o = v + 6;
     size_t digits = strspn(o, "0123456789");
     if (digits < 1 || digits > 12 || o[digits] != '-' || o[digits + 1] != '\0')
         return 0;
-    long long published = pins->capture.warmup_size;
+    long long published = pins->capture->warmup_size;
     return published <= 0 || strtoll(o, NULL, 10) <= published;
 }
 
@@ -63,19 +70,25 @@ static int in_set(const char *const *set, const char *v) {
     return 0;
 }
 
-static const char *pin_bearer(const EgressPins *p)    { return p->policy.bearer; }
-static const char *pin_version(const EgressPins *p)   { return p->policy.version; }
-static const char *pin_keys_hash(const EgressPins *p) { return p->capture.keys_hash; }
-static const char *pin_snap_id(const EgressPins *p)   { return p->capture.snap_id; }
-static const char *pin_index(const EgressPins *p)     { return p->policy.index; }
+static const char *pin_bearer(const PinView *p)    { return p->policy->bearer; }
+static const char *pin_version(const PinView *p)   { return p->policy->version; }
+static const char *pin_keys_hash(const PinView *p) { return p->capture->keys_hash; }
+static const char *pin_snap_id(const PinView *p)   { return p->capture->snap_id; }
+
+/* Exactly the pinned index, or the second one when the policy pins one. */
+static int index_ok(const PinView *p, const char *v) {
+    const EgressPolicy *policy = p->policy;
+    return (policy->index[0] && strcmp(v, policy->index) == 0) ||
+           (policy->second_index[0] && strcmp(v, policy->second_index) == 0);
+}
 
 /* The value must be in an exact-match set, equal a pin egress holds, or fit
  * a shape. Only X-Client-Version may match an empty pin. */
 typedef struct {
     const char *const *set;
-    const char *(*pin)(const EgressPins *pins);
+    const char *(*pin)(const PinView *pins);
     int unpinned_ok;
-    int (*shape)(const EgressPins *pins, const char *v);
+    int (*shape)(const PinView *pins, const char *v);
 } ValueRule;
 
 static const ValueRule VALUE_RULES[] = {
@@ -87,7 +100,7 @@ static const ValueRule VALUE_RULES[] = {
     [V_VERSION]   = {.pin = pin_version, .unpinned_ok = 1},
     [V_SNAP_ID]   = {.pin = pin_snap_id},
     [V_RANGE]     = {.shape = range_ok},
-    [V_INDEX]     = {.pin = pin_index},
+    [V_INDEX]     = {.shape = index_ok},
 };
 
 _Static_assert(sizeof(VALUE_RULES) / sizeof(VALUE_RULES[0]) == V_RULE_COUNT,
@@ -95,7 +108,7 @@ _Static_assert(sizeof(VALUE_RULES) / sizeof(VALUE_RULES[0]) == V_RULE_COUNT,
                "its end");
 
 /* No rule admits free-form text, so a header value cannot carry a query. */
-static int value_ok(const EgressPins *pins, ValRule rule, const char *v) {
+static int value_ok(const PinView *pins, ValRule rule, const char *v) {
     const ValueRule *r = &VALUE_RULES[rule];
     if (r->shape) return r->shape(pins, v);
     if (r->set) return in_set(r->set, v);
@@ -127,6 +140,8 @@ EgressAdmit egress_admit_headers(const EgressPins *pins, const EgressRequest *re
     egress_url_path(&pins->policy, req->url, path, sizeof(path));
     char path_tok[132];
     (void)snprintf(path_tok, sizeof(path_tok), " %s ", path);
+    const PinView view = {&pins->policy, egress_names_second_index(&pins->policy, req)
+                                             ? &pins->second : &pins->capture};
     for (int i = 0; req->headers && req->headers[i]; i++) {
         const char *line = req->headers[i];
         if (strlen(line) > EGRESS_MAX_HEADER_LEN)
@@ -137,7 +152,7 @@ EgressAdmit egress_admit_headers(const EgressPins *pins, const EgressRequest *re
         if (!hr) return EGRESS_ADMIT_BAD_HEADER;
         const char *v = colon + 1;
         while (*v == ' ') v++;
-        if (!value_ok(pins, hr->rule, v)) return header_value_refusal(hr->rule);
+        if (!value_ok(&view, hr->rule, v)) return header_value_refusal(hr->rule);
     }
     return EGRESS_ADMIT_OK;
 }

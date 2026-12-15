@@ -32,6 +32,7 @@ typedef struct {
     /* Where the warmup comes from and where it lands. */
     const char *server_url;
     const char *api_key;
+    const char *index;           /* X-Skytale-Index; NULL names the pinned one */
     const char *data_dir;
     /* This binary's release, for the compat verdict. */
     const char *client_release;

@@ -290,8 +290,10 @@ snapshot's public record, go elsewhere, to
 `https://skytalelabs.com/releases`. `--offline` sends no request at all:
 the egress refuses each one before it is built. Every request comes from
 your IP address. Every request but those to `/releases` carries
-your API key (`Authorization`) and `X-Skytale-Index: skytale`, which names
-Skytale's index. Searches and the computation-key upload also carry your
+your API key (`Authorization`) and `X-Skytale-Index`, which names the index
+asked: `skytale`, or `cyber_news` for a news search. The egress admits those
+two names and no other, and holds each index's requests to its own snapshot
+and its own record of the key upload. Searches and the computation-key upload also carry your
 install ID (a random UUID minted at first run into a `uuid-` file under
 `~/.skytale/data`, one for each API key the machine has used) and Skytale's
 version (`X-Client-Version`); searches also carry a hash of your

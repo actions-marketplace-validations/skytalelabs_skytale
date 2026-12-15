@@ -1,0 +1,15 @@
+# Your tech stack, one name a line. Use the names a headline would use.
+# Products and services you run
+nginx
+postgresql
+redis
+kubernetes
+tailscale
+github actions
+# Languages and runtimes
+node.js
+python
+# The packages you could not ship without
+openssl
+requests
+express

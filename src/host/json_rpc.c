@@ -56,6 +56,9 @@ int json_parse_rpc(const char *buf, size_t len, JsonRpcReq *req) {
 JsonStr *json_string_param(JsonRpcReq *req, JsonStr key) {
     static const struct { const char *name; size_t off; } ROWS[] = {
         {"dependencies", offsetof(JsonRpcReq, param_dependencies)},
+        {"news", offsetof(JsonRpcReq, param_news)},
+        {"names", offsetof(JsonRpcReq, param_names)},
+        {"seen", offsetof(JsonRpcReq, param_seen)},
         {"dependencies_file", offsetof(JsonRpcReq, param_dependencies_file)},
         {"filename", offsetof(JsonRpcReq, param_filename)},
         {"diff", offsetof(JsonRpcReq, param_diff)},

@@ -24,6 +24,9 @@ typedef struct {
     /* Tool-call arguments; a field the call omits keeps its default. The
      * host reads these itself; the rest are for the planner's own parse. */
     JsonStr param_dependencies;
+    JsonStr param_news;             /* names to ask the news index about */
+    JsonStr param_names;            /* the news tool's argument: the same names */
+    JsonStr param_seen;             /* the keys of the news stories already shown */
     JsonStr param_dependencies_file; /* a manifest file read here, in place of param_dependencies */
     JsonStr param_filename;
     JsonStr param_diff;      /* a unified diff, audited for what it adds */

@@ -1,0 +1,9 @@
+[Unit]
+Description=Fetch the cyber news feed every weekday morning
+
+[Timer]
+OnCalendar=Mon..Fri 08:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

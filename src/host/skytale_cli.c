@@ -78,6 +78,12 @@ static const FlagSpec FLAGS[] = {
      "--ci only: append affected=, exploited= and scan_findings= lines to this file"},
     {"--findings-file", NULL, FLAG_STR, OFF(findings_file), 0, "<path>",
      "--ci only: write the findings to this file as Markdown; removed when there are none"},
+    {"--news", NULL, FLAG_STR, OFF(news), 0, "<file|->",
+     "cyber security news about the names in this file, one a line"},
+    {"--digest", NULL, FLAG_SET, OFF(digest), 0, NULL,
+     "with --news or a manifest: only the news not shown before, one line a story"},
+    {"--seen", NULL, FLAG_STR, OFF(seen), 0, "<file>",
+     "--digest only: where the stories already shown are remembered"},
     {"--setup", NULL, FLAG_SET, OFF(setup), 0, NULL, "print this device's id, then exit"},
     {"--repair", NULL, FLAG_SET, OFF(repair), 0, NULL, "delete the cached index; it downloads again"},
     {"--verify-release", NULL, FLAG_STR, OFF(verify_release), 0, "<tarball>",
@@ -265,6 +271,8 @@ static const ModeSpec MODES[] = {
     {SKYTALE_MODE_AUDIT,        OFF(code),               1},
     {SKYTALE_MODE_AUDIT,        OFF(diff),               1},
     {SKYTALE_MODE_AUDIT,        OFF(files_from),         1},
+    {SKYTALE_MODE_AUDIT,        OFF(news),               1},
+    {SKYTALE_MODE_AUDIT,        OFF(digest),             0},
     {SKYTALE_MODE_KNOWN_ANSWERS, OFF(known_answers),     0},
 };
 
@@ -443,14 +451,33 @@ static int emit_ci_args(Strbuf *req, const SkytaleCli *cli, SkytaleCliFileRead r
     return emit_file(req, "whole", cli->whole, read_file, bad);
 }
 
+static const char *format_word(const SkytaleCli *cli) {
+    if (cli->digest) return "\"digest\"";
+    return cli->ci ? "\"ci\"" : cli->sarif ? "\"sarif\"" : cli->json ? "\"json\"" : "\"text\"";
+}
+
+/* The digest's memory under `seen`; a file not written yet is an empty one. */
+static void emit_seen(Strbuf *req, const SkytaleCli *cli, SkytaleCliFileRead read_file) {
+    if (!cli->seen) return;
+    Strbuf text;
+    sb_init(&text);
+    (void)read_file(cli->seen, &text);
+    member(req, "seen");
+    json_emit_str(req, sb_cstr(&text), text.len);
+    sb_free(&text);
+}
+
 int skytale_cli_query_request(Strbuf *req, const SkytaleCli *cli, SkytaleCliFileRead read_file,
                            const char **bad) {
     SkytaleCli named = *cli;
     if (!named.filename) named.filename = searched_file_name(cli);
     sb_adds(req, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"planner/audit_cli\",\"params\":"
                  "{\"name\":\"search\",\"arguments\":{\"format\":");
-    sb_adds(req, cli->ci ? "\"ci\"" : cli->sarif ? "\"sarif\"" : cli->json ? "\"json\"" : "\"text\"");
+    sb_adds(req, format_word(cli));
     if (!emit_file_args(req, &named, read_file, bad)) return 0;
+    /* Not a `search` tool argument, so not in SEARCH_ARGS: only --news sends it. */
+    if (!emit_file(req, "news", cli->news, read_file, bad)) return 0;
+    emit_seen(req, cli, read_file);
     emit_value_args(req, &named);
     if (cli->ci && !emit_ci_args(req, cli, read_file, bad)) return 0;
     sb_adds(req, "}}}");
@@ -473,7 +500,7 @@ int skytale_cli_print_answer(FILE *out, FILE *err, JsonStr doc) {
         !json_parse_int(code.ptr, code.ptr + code.len, &n) ||
         !skytale_cli_answer_text(doc, "report", &report))
         return -1;
-    (void)fprintf(out, "%s\n", report);
+    if (report[0]) (void)fprintf(out, "%s\n", report);
     free(report);
     if (skytale_cli_answer_text(doc, "aside", &aside) && aside[0]) (void)fprintf(err, "%s\n", aside);
     free(aside);

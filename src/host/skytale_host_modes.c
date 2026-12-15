@@ -41,7 +41,7 @@ static int ensure_keys_or_report(SkytaleHost *h, const char *prefix) {
  * and re-upload the computation keys from a clean slate. */
 int skytale_run_refresh_keys(SkytaleHost *h) {
     char path[600];
-    (void)snprintf(path, sizeof(path), "%s/private_ctx.bin", h->identity.data_dir);
+    (void)snprintf(path, sizeof(path), "%s/private_ctx.bin", h->identity.key_dir);
     unlink(path);
     KeysHashCache cache;
     keys_hash_cache_init(&cache, h->identity.data_dir);
@@ -70,7 +70,7 @@ int skytale_run_compat(SkytaleHost *h) {
     else
         (void)fprintf(h->out, "%s: %s\n", c->verdict.code == COMPAT_OK ? "compatible" : "incompatible",
                 c->verdict.detail);
-    warmup_fetch_print_last_update_event(h->identity.data_dir, h->out);
+    warmup_fetch_print_last_update_event(h->identity.key_dir, h->out);
     return c->checked && c->verdict.code == COMPAT_OK ? 0 : 1;
 }
 
@@ -109,6 +109,14 @@ static void write_ci_files(const SkytaleCli *cli, JsonStr doc, FILE *err) {
         else (void)remove(files[i].path);
         free(text);
     }
+}
+
+/* A digest's memory of the stories told, replaced whole. */
+static void write_seen(const SkytaleCli *cli, JsonStr doc, FILE *err) {
+    char *text = NULL;
+    if (!cli->seen || !skytale_cli_answer_text(doc, "seen", &text)) return;
+    put_file(cli->seen, "w", text, err);
+    free(text);
 }
 
 /* The allowance note (usage_notice.h) inside a document report, so a JSON or SARIF
@@ -152,6 +160,7 @@ static int run_cli_method(SkytaleHost *h, const Strbuf *req, const char *what,
     }
     rc = code;
     if (cli && cli->ci) write_ci_files(cli, (JsonStr){text.buf, text.len}, h->err);
+    if (cli) write_seen(cli, (JsonStr){text.buf, text.len}, h->err);
 done:
     sb_free(&resp); sb_free(&text);
     return rc;
@@ -174,11 +183,16 @@ int skytale_run_check_search(SkytaleHost *h, int rounds) {
     return rc;
 }
 
+/* A report whose stdout is read whole by a program: notes go to stderr. */
+static int is_document(const SkytaleCli *cli) {
+    return cli->digest || cli->json || cli->sarif;
+}
+
 /* The ledger sentence the MCP answers carry, so a report never reads as independently
  * corroborated. --json and --sarif reports take it on stderr to stay parseable. */
 static void print_ledger_note(SkytaleHost *h, const SkytaleCli *cli) {
     const char *note = snapshot_ledger_note(h->ledger);
-    if (note) (void)fprintf(cli->json || cli->sarif ? h->err : h->out, "%s\n", note);
+    if (note) (void)fprintf(is_document(cli) ? h->err : h->out, "%s\n", note);
 }
 
 void skytale_host_usage_note(SkytaleHost *h) {
@@ -192,7 +206,7 @@ void skytale_host_usage_note(SkytaleHost *h) {
 /* The allowance note after a text report, where the ledger note goes: a document
  * answer took it already (note_the_report), and a refusal is the report's own line. */
 static void print_usage_note(SkytaleHost *h, const SkytaleCli *cli) {
-    if (cli->json || cli->sarif) return;
+    if (is_document(cli)) return;
     skytale_host_usage_note(h);
     if (!h->usage_note[0] || h->usage_refused) return;
     (void)fprintf(h->out, "%s\n", h->usage_note);
@@ -251,6 +265,14 @@ int skytale_run_audit(SkytaleHost *h, const SkytaleCli *cli) {
     if (skytale_host_require_index(h) != 0) {
         (void)fprintf(h->err, "%s\n", h->index_error);
         return SKYTALE_EXIT_INCOMPLETE;
+    }
+    /* A digest with no --seen remembers in the data directory, so a re-check is quiet. */
+    SkytaleCli kept = *cli;
+    char seen[PATH_MAX];
+    if (cli->digest && !cli->seen) {
+        (void)snprintf(seen, sizeof(seen), "%s/" NEWS_SEEN_FILE, h->identity.data_dir);
+        kept.seen = seen;
+        cli = &kept;
     }
     int rc = cli->files_from ? search_list(h, cli) : search_once(h, cli);
     print_ledger_note(h, cli);

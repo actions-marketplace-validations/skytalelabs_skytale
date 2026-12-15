@@ -38,7 +38,7 @@ void keys_lifecycle_hash_hex(const uint8_t *body, size_t len,
 }
 
 static void private_key_path(const KeysLifecycle *k, char path[KEYS_PATH_CAP]) {
-    (void)snprintf(path, KEYS_PATH_CAP, "%s/private_ctx.bin", k->data_dir);
+    (void)snprintf(path, KEYS_PATH_CAP, "%s/private_ctx.bin", k->key_dir);
 }
 
 /* Why a shut gate sends nothing; a spent allowance and an unhealthy
@@ -200,7 +200,7 @@ int keys_lifecycle_send(KeysLifecycle k) {
 /* A key minted under another protocol major is dropped with its cached
  * hash, so both are regenerated. */
 static void drop_stale_keys(const KeysLifecycle *k, const char *pk_path) {
-    int stored = last_seen_protocol_major(k->data_dir);
+    int stored = last_seen_protocol_major(k->key_dir);
     if (!stored || stored == SKYTALE_PROTOCOL_FMT_MAJOR) return;
     struct stat st;
     if (stat(pk_path, &st) == 0) {
@@ -228,7 +228,7 @@ static int ensure_keys(const KeysLifecycle *k, char *err, size_t err_len) {
     private_key_path(k, pk_path);
     drop_stale_keys(k, pk_path);
 
-    int ensured = k->deps.crypto_ensure(k->data_dir);
+    int ensured = k->deps.crypto_ensure(k->key_dir);
     if (ensured != 0) {
         /* -2: the key file is unencrypted or failed its GCM tag. It is left
          * on disk for the user to inspect, never silently replaced. */
@@ -244,7 +244,7 @@ static int ensure_keys(const KeysLifecycle *k, char *err, size_t err_len) {
                        client_product_name(k->product));
         return -1;
     }
-    write_stored_protocol(k->data_dir);
+    write_stored_protocol(k->key_dir);
 
     char cached[KEYS_HASH_HEX_LEN + 1];
     if (cached_hash_the_pin_follows(k, pk_path, cached))
@@ -257,7 +257,7 @@ static int ensure_keys(const KeysLifecycle *k, char *err, size_t err_len) {
 }
 
 int keys_lifecycle_ensure(KeysLifecycle k, char *err, size_t err_len) {
-    int lock = home_lock_acquire(k.data_dir);
+    int lock = home_lock_acquire(k.key_dir);
     int rc = ensure_keys(&k, err, err_len);
     home_lock_release(lock);
     return rc;

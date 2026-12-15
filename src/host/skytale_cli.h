@@ -54,6 +54,11 @@ typedef struct {
     const char *summary_file;    /* --summary-file: the Markdown summary, appended */
     const char *outputs_file;    /* --outputs-file: name=value lines, appended */
     const char *findings_file;   /* --findings-file: the findings note, or removed when clean */
+    const char *news;            /* --news <file|->: a stack's names, one a line */
+    int digest;                  /* --digest: only the news not shown before, briefly */
+    const char *seen;            /* --seen <file>: where the digest remembers what it showed */
+/* The digest's memory in the data directory when no --seen names one. */
+#define NEWS_SEEN_FILE "news-seen"
     /* What the scan could not read, reported by skytale_cli_validate. */
     const char *missing_value;
     const char *unknown_flag;

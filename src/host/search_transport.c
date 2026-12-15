@@ -13,6 +13,7 @@ static void search_identity(const SearchTransport *t, SearchIdentity *id,
     id->keys_hash = t->identity->keys_hash;
     id->snapshot_hash = snap;
     id->version = t->version;
+    id->index = t->identity->index;
 }
 
 void search_transport_restamp(SearchTransport *t) {

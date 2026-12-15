@@ -28,14 +28,22 @@
 #include "warmup_load.h"
 
 #define SKYTALE_PLANNER_NAME "skytale-planner"
-#define SKYTALE_HOST_TOOLS_CAP 2048
+#define SKYTALE_HOST_TOOLS_CAP 4096
+#define SKYTALE_PLANNER_PATH_CAP 1200
 #define SKYTALE_HOST_LAST_ERROR_CAP 512
 
 /* One transfer, egress_perform in the shipped host: the host's own GETs and the key upload. */
 typedef CURLcode (*SkytalePerform)(const EgressRequest *req, CurlBuf *resp);
 
-typedef struct {
-    ClientIdentity identity;    /* paths, server url, api key, install uuid */
+typedef struct SkytaleHost {
+    ClientIdentity identity;    /* paths, server url, api key, install uuid, the index named */
+    /* The news index, which an MCP session may also search; NULL in every other run. */
+    const char *second_index;
+    /* That index's own host, started by the first news call: its own snapshot,
+     * planner and key upload, in this process and behind the same egress. */
+    struct SkytaleHost *news;
+    struct SkytaleHost *beside; /* on the news host: the host it was started by */
+    char planner_path[SKYTALE_PLANNER_PATH_CAP];  /* the planner started, for the news host's */
     char last_error[SKYTALE_HOST_LAST_ERROR_CAP];  /* the transport leaves its reason here */
     char index_error[WARMUP_LOAD_TEXT_CAP];  /* why a tool got no index, for the user */
     /* The allowance note from the last planner call, "" when none; usage_refused marks a refusal. */
@@ -45,7 +53,7 @@ typedef struct {
     FILE *err;                  /* the original stderr */
     UsageToolDeps usage;        /* the allowance readout over this host's transport */
     FeedbackToolDeps feedback;  /* the feedback post over this host's transport */
-    char host_tools[SKYTALE_HOST_TOOLS_CAP];  /* get_usage's and feedback's tools/list entries */
+    char host_tools[SKYTALE_HOST_TOOLS_CAP];  /* the host's own tools/list entries */
     SnapshotState snapshot;
     /* Whether this session's snapshot has a verified public record; decided once, after load. */
     SnapshotLedgerVerdict ledger;

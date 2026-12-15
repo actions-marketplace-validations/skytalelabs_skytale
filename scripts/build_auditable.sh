@@ -318,15 +318,17 @@ mutation_caught "URL check bypassed" http_egress.c \
 mutation_caught "route grant bypassed" http_egress.c \
     's/if (!(rule->route & pins->policy.routes))/if (0)/'
 mutation_caught "header value unchecked" egress_header_policy.c \
-    's/if (!value_ok(pins, hr->rule, v)) return header_value_refusal(hr->rule);/(void)hr; (void)v;/'
+    's/if (!value_ok(&view, hr->rule, v)) return header_value_refusal(hr->rule);/(void)hr; (void)v; (void)view;/'
 mutation_caught "endpoint binding removed" egress_header_policy.c \
     's/strstr(HEADER_RULES\[i\]\.endpoints, path_tok))/1)/'
 mutation_caught "Range value rule opened" egress_header_policy.c \
-    's/^static int range_ok(const EgressPins \*pins, const char \*v) {/static int range_ok(const EgressPins *pins, const char *v) { (void)pins; (void)v; return 1;/'
+    's/^static int range_ok(const PinView \*pins, const char \*v) {/static int range_ok(const PinView *pins, const char *v) { (void)pins; (void)v; return 1;/'
 mutation_caught "policy re-pin allowed" egress_pins.c \
     's/if (p->pinned) return;/(void)0;/'
 mutation_caught "index re-pin allowed" egress_pins.c \
     's/if (p->index_pinned) return;/(void)0;/'
+mutation_caught "second index re-pin allowed" egress_pins.c \
+    's/if (p->second_pinned) return;/(void)0;/'
 # Skip the gate on each send path in turn.
 mutation_caught "egress_perform ungated" http_egress.c \
     '/^CURLcode egress_perform(/,/^}/s/if (egress_enforce(req) != 0) return CURLE_SEND_ERROR;//'

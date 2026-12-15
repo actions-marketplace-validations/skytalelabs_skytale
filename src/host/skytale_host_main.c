@@ -17,6 +17,7 @@
 #include "egress_policy_env.h"
 #include "install_uuid.h"
 #include "keys_hash_cache.h"
+#include "news_host_tool.h"
 #include "release_signature.h"
 #include "self_update.h"
 #include "snapshot_pubkey.h"
@@ -51,6 +52,13 @@ static void load_settings(const char *home, const char *env_api_key, ClientConfi
                         "server requests will fail\n", client_config_path(CLIENT_PRODUCT_SKYTALE));
 }
 
+
+/* Which index the run searches. A news run is the news index's alone; an MCP
+ * session is the scanner's, and may also name the news index. */
+static void choose_index(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode mode) {
+    if (cli->news) (void)client_identity_use_index(&h->identity, NEWS_HOST_TOOL_INDEX);
+    else if (mode == SKYTALE_MODE_MCP) h->second_index = NEWS_HOST_TOOL_INDEX;
+}
 
 int skytale_host_published_release(void *ctx, const char *platform, char *out, size_t out_len) {
     const SkytaleUpdateProc *u = ctx;
@@ -109,7 +117,7 @@ static const char *router_index_error(void *ctx) {
 /* Bound per line: key state, the update flag and the served snapshot change mid-session. */
 static SkytaleRouter bind_router(SkytaleHost *h) {
     char pk_path[600];
-    (void)snprintf(pk_path, sizeof(pk_path), "%s/private_ctx.bin", h->identity.data_dir);
+    (void)snprintf(pk_path, sizeof(pk_path), "%s/private_ctx.bin", h->identity.key_dir);
     struct stat st;
     KeysHashCache cache;
     keys_hash_cache_init(&cache, h->identity.data_dir);
@@ -203,7 +211,7 @@ static int run_home_mode(SkytaleHost *h, SkytaleMode mode, const char *home, con
     /* The resolved home is the one removed, so a SKYTALE_HOME install removes itself. */
     if (mode == SKYTALE_MODE_UNINSTALL)
         return uninstall_from_env(client_product_name(PRODUCT), home, env, h->out);
-    return skytale_run_repair(h->identity.data_dir);
+    return skytale_run_repair(h->identity.key_dir);
 }
 
 /* The modes whose run ends once the egress is up: each makes its own
@@ -221,6 +229,7 @@ static int run_planner_mode(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode m
     int rc = start_planner(h, up->proc.exe_dir);
     if (rc == 0) rc = load_index(h, cli, up, update);
     if (rc == 0) rc = skytale_host_run_mode(h, cli, mode);
+    skytale_host_news_stop(h);
     planner_link_stop(&h->link);
     return rc;
 }
@@ -235,11 +244,12 @@ static int run_host(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode mode, con
     client_resolve_skytale_home(env->skytale_home, env->home, product, home, sizeof(home));
     ClientConfig cfg;
     load_settings(home, env->api_key, &cfg, h);
+    choose_index(h, cli, mode);
     h->offline = cli->offline;
     h->routes = skytale_host_mode_routes(mode);
     h->snapshot_pubkey = SKYTALE_SNAPSHOT_PUBKEY_PEM;
     if (ends_at == SKYTALE_STAGE_HOME) return run_home_mode(h, mode, home, env);
-    if (install_uuid_resolve(h->identity.api_key, h->identity.data_dir, h->entropy,
+    if (install_uuid_resolve(h->identity.api_key, h->identity.key_dir, h->entropy,
                              h->identity.uuid, sizeof(h->identity.uuid), h->err) != 0)
         return 1;
     uint32_t jitter_seed = 0;
@@ -251,7 +261,7 @@ static int run_host(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode mode, con
         rc = run_egress_mode(h, mode);
     } else {
         client_resolve_exe_dir(exe_dir, sizeof(exe_dir));
-        const SkytaleUpdateProc up = {{product, h->identity.data_dir, exe_dir, argv, envp, h->err},
+        const SkytaleUpdateProc up = {{product, h->identity.key_dir, exe_dir, argv, envp, h->err},
                                   h->perform};
         AutoUpdateMode update = auto_update_mode(env->no_update, cfg.auto_update);
         rc = run_planner_mode(h, cli, mode, &up, update);

@@ -288,6 +288,7 @@ static void refuse_ungranted_routes(int *failures, const char *uuid, const char 
 static void refuse_a_second_pin(int *failures) {
     egress_set_policy("https://evil.example.com", "deadbeef", "0.0.0", "ATTACKKEY", 0);
     egress_pin_index("skytale");
+    egress_pin_second_index("cyber_news");
 
     EgressRequest a = base_request();
     a.url = "https://evil.example.com/hop?uuid=deadbeef";
@@ -310,6 +311,12 @@ static void refuse_a_second_pin(int *failures) {
     c.headers = forged_index;
     check(failures, egress_admit(&c) == EGRESS_ADMIT_BAD_HEADER_VALUE,
           "an index re-pinned after init is refused");
+
+    static const char *forged_second[] = {"X-Skytale-Index: cyber_news", NULL};
+    EgressRequest e = base_request();
+    e.headers = forged_second;
+    check(failures, egress_admit(&e) == EGRESS_ADMIT_BAD_HEADER_VALUE,
+          "a second index pinned after init is refused");
 
     /* The genuine destination is untouched: the gate is still a filter. */
     EgressRequest d = base_request();
@@ -574,6 +581,7 @@ int main(void) {
      * can move either -- refuse_a_second_pin is the proof. */
     egress_set_policy("https://api.skytalelabs.com", uuid, version, NULL, 0);
     egress_pin_index("");
+    egress_pin_second_index("");
     egress_pin_routes(EGRESS_ROUTES_ALL);
 
     uint8_t ct[256];
