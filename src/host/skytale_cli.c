@@ -30,6 +30,8 @@ typedef struct {
 } FlagSpec;
 
 #define SEARCH_VERB "search"
+/* `search news <names...>`: the word after the verb that makes it a news search. */
+#define NEWS_WORD "news"
 
 #define FLAG_AT(cli, spec, type) (*(type *)((char *)(cli) + (spec)->offset))
 #define OFF(field) offsetof(SkytaleCli, field)
@@ -176,13 +178,16 @@ static int apply_flag(const FlagSpec *spec, SkytaleCli *cli, int argc, char *arg
 void skytale_cli_usage(FILE *out) {
     const char *name = client_product_name(CLIENT_PRODUCT_SKYTALE);
     (void)fprintf(out, "usage: %s " SEARCH_VERB " <file|-> [options]\n"
+                 "       %s " SEARCH_VERB " " NEWS_WORD " <name>... [--digest]\n"
                  "       %s [options]\n\n"
                  SEARCH_VERB " takes a manifest, lockfile or SBOM, a source file, or a unified\n"
                  "diff, and searches it for known vulnerabilities: a source file's imports,\n"
                  "copied code and dangerous calls, a diff's manifest files as dependencies and\n"
                  "its source files as code. Exit 1 on a finding, 2 when it could not complete.\n"
+                 SEARCH_VERB " " NEWS_WORD " searches the cyber security news for the products,\n"
+                 "packages or CVE ids named; a file called news is searched as ./news.\n"
                  "With no verb and no options the binary serves MCP over stdio.\n\n",
-            name, name);
+            name, name, name);
     for (size_t f = 0; f < FLAG_N; f++) {
         char left[CLI_USAGE_LEFT_COL_CAP];
         (void)snprintf(left, sizeof(left), "%s%s%s %s", FLAGS[f].name,
@@ -210,10 +215,25 @@ int skytale_cli_early_exit(const SkytaleCli *cli, const char *version) {
     return 0;
 }
 
+/* 1 when `word` is `search news` or one of its names, taken here. */
+static int take_news_word(SkytaleCli *cli, const char *word) {
+    if (word[0] == '-' && word[1] != '\0') return 0;
+    if (!cli->news_verb) {
+        if (!cli->search || cli->file || strcmp(word, NEWS_WORD) != 0) return 0;
+        cli->news_verb = 1;
+    } else if (cli->news_name_n < SKYTALE_CLI_NEWS_NAMES_MAX) {
+        cli->news_names[cli->news_name_n++] = word;
+    } else {
+        cli->news_name_over = 1;
+    }
+    return 1;
+}
+
 /* A token that is no flag: the verb when it comes first, an unknown option
  * when it is flag-shaped ("-" is stdin, not a flag), else the file `search`
  * names. Without the verb a bare word is ignored. */
 static void take_word(SkytaleCli *cli, const char *word, int first) {
+    if (take_news_word(cli, word)) return;
     if (first && strcmp(word, SEARCH_VERB) == 0) {
         cli->search = 1;
     } else if (word[0] == '-' && word[1] != '\0') {
@@ -304,8 +324,20 @@ static int stdin_flags(const SkytaleCli *cli) {
     return n;
 }
 
+/* `search news`: some names, not too many, and no names file beside them. */
+static int news_words_ok(const SkytaleCli *cli, char *err, size_t err_len) {
+    const char *why = !cli->news_name_n ? "name what to search: " SEARCH_VERB " " NEWS_WORD
+                                          " <product|package|CVE id>..."
+                      : cli->news_name_over ? "too many names; list them in a file for --news"
+                      : cli->news ? SEARCH_VERB " " NEWS_WORD " takes names or --news a file, not both"
+                      : NULL;
+    if (why) (void)snprintf(err, err_len, "%s", why);
+    return why == NULL;
+}
+
 /* The verb's own rules: one unflagged file at most, and something to search. */
 static int search_words_ok(const SkytaleCli *cli, char *err, size_t err_len) {
+    if (cli->news_verb) return news_words_ok(cli, err, err_len);
     if (cli->extra_file) {
         (void)snprintf(err, err_len, "search takes one file; name %s with --dependencies, "
                  "--code or --diff, or list several with --files-from", cli->extra_file);
@@ -467,6 +499,23 @@ static void emit_seen(Strbuf *req, const SkytaleCli *cli, SkytaleCliFileRead rea
     sb_free(&text);
 }
 
+/* The names as a --news file holds them, one a line. */
+static void emit_news_names(Strbuf *req, const SkytaleCli *cli) {
+    Strbuf names;
+    sb_init(&names);
+    for (int i = 0; i < cli->news_name_n; i++) {
+        sb_adds(&names, cli->news_names[i]);
+        sb_adds(&names, "\n");
+    }
+    member(req, "news");
+    json_emit_str(req, sb_cstr(&names), names.len);
+    sb_free(&names);
+}
+
+int skytale_cli_news(const SkytaleCli *cli) {
+    return cli->news != NULL || cli->news_verb;
+}
+
 int skytale_cli_query_request(Strbuf *req, const SkytaleCli *cli, SkytaleCliFileRead read_file,
                            const char **bad) {
     SkytaleCli named = *cli;
@@ -475,8 +524,9 @@ int skytale_cli_query_request(Strbuf *req, const SkytaleCli *cli, SkytaleCliFile
                  "{\"name\":\"search\",\"arguments\":{\"format\":");
     sb_adds(req, format_word(cli));
     if (!emit_file_args(req, &named, read_file, bad)) return 0;
-    /* Not a `search` tool argument, so not in SEARCH_ARGS: only --news sends it. */
-    if (!emit_file(req, "news", cli->news, read_file, bad)) return 0;
+    /* Not a `search` tool argument, so not in SEARCH_ARGS: only a news search sends it. */
+    if (cli->news_verb) emit_news_names(req, cli);
+    else if (!emit_file(req, "news", cli->news, read_file, bad)) return 0;
     emit_seen(req, cli, read_file);
     emit_value_args(req, &named);
     if (cli->ci && !emit_ci_args(req, cli, read_file, bad)) return 0;

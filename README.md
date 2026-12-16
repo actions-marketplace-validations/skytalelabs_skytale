@@ -1,4 +1,4 @@
-![Skytale: easy, accurate, and unbelievably safe search engine for AI, built on fully homomorphic encryption. Safe, accurate, easy.](images/hero.svg)
+![Skytale. Live vulnerability search for AI. Find and fix security issues as soon as they appear. We scan your code without seeing it.](images/hero.svg)
 
 <p align="center">
 <a href="https://skytalelabs.com/#install"><img src="images/button-try.svg" alt="Try Skytale Free" height="44"></a>
@@ -20,6 +20,16 @@
 <img src="https://img.shields.io/badge/platforms-macOS_arm64_%7C_Linux_x86__64-0e8a8a" alt="Platforms: macOS arm64, Linux x86_64">
 <a href="#-licence"><img src="https://img.shields.io/badge/licence-BSL_1.1-blue" alt="Licence: BSL 1.1"></a>
 </p>
+
+## Your current vulnerability scanner won't cut it
+
+On 11 December 2026 we ran Trivy, Grype, Dependabot and Skytale over the lockfiles of 1,316 public GitHub projects, each created in the last two years with 500 or more stars. Each tool missed thousands of vulnerabilities that Skytale found.
+
+<p align="center">
+<img src="images/benchmark.svg" alt="Vulnerabilities missed that Skytale found: Trivy 4,942, Grype 4,571, Dependabot 2,973. 1,316 recent GitHub projects, 11 December 2026." width="840">
+</p>
+
+A miss counts only when someone other than us confirms it: osv.dev lists the vulnerability for that exact version, or another scanner reports it too. The full method is on the [benchmark page](https://skytalelabs.com/scanner-benchmark.html).
 
 <p align="center">
 <img src="images/surface-agent.svg" alt="In your agent: asked to check a pull request, the agent calls the skytale search tool on the diff, lists the advisories by severity and offers the upgrade." width="840">
@@ -85,6 +95,9 @@ The same binary works from the command line.
 
 # only what a change adds
 git diff main | ~/.skytale/bin/skytale search -
+
+# the cyber security news about what you run
+~/.skytale/bin/skytale search news nginx openssl tailscale
 
 # a bespoke cyber news feed for your tech stack: new stories only
 ~/.skytale/bin/skytale --digest --news ~/.skytale/stack.txt

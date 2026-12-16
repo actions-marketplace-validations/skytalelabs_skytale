@@ -55,6 +55,12 @@ typedef struct {
     const char *outputs_file;    /* --outputs-file: name=value lines, appended */
     const char *findings_file;   /* --findings-file: the findings note, or removed when clean */
     const char *news;            /* --news <file|->: a stack's names, one a line */
+    /* `search news <names...>`: the names themselves, sent as a --news file's lines. */
+    int news_verb;
+#define SKYTALE_CLI_NEWS_NAMES_MAX 256
+    const char *news_names[SKYTALE_CLI_NEWS_NAMES_MAX];
+    int news_name_n;
+    int news_name_over;          /* a name past the cap; skytale_cli_validate refuses it */
     int digest;                  /* --digest: only the news not shown before, briefly */
     const char *seen;            /* --seen <file>: where the digest remembers what it showed */
 /* The digest's memory in the data directory when no --seen names one. */
@@ -118,6 +124,9 @@ void skytale_cli_usage(FILE *out);
 /* --help, --version and the warning for an unrecognised flag, before any
  * initialisation. Returns 1 when the caller should exit 0. */
 int skytale_cli_early_exit(const SkytaleCli *cli, const char *version);
+
+/* 1 when the run is a news search, by --news or by `search news`. */
+int skytale_cli_news(const SkytaleCli *cli);
 
 /* 0 when the flags are coherent; -1 with a message in err. */
 int skytale_cli_validate(SkytaleCli *cli, char *err, size_t err_len);

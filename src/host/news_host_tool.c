@@ -12,11 +12,10 @@
 
 static const char ENTRY[] =
     ",{\"name\":\"news\","
-    "\"title\":\"Cyber security news for a stack\","
-    "\"description\":\"Recent cyber security news about the products and packages "
+    "\"title\":\"Search cyber security news for a stack\","
+    "\"description\":\"Searches the recent cyber security news about the products and packages "
     "a project runs on: exploited flaws, vendor advisories, malicious packages, "
-    "breaches and outages, from the last 30 days, in a search the server cannot "
-    "read. Pass 'names': the names to ask about, one a line or comma separated "
+    "breaches and outages, from the last 30 days. Pass 'names': the names to ask about, one a line or comma separated "
     "(for example \\\"nginx, openssl, requests, tailscale\\\"). Use the names a "
     "headline would use: a product (chrome, exchange), a package (requests, "
     "log4j) or a CVE id (CVE-2026-1234), not a version, a file path or a "
@@ -31,7 +30,7 @@ static const char ENTRY[] =
     "microsoft) matches far more stories and costs tens. Ask for the names "
     "that matter, and prefer the specific one (openssh, not linux). "
     "No entries for a name means nothing was reported on it in the window.\","
-    "\"annotations\":{\"title\":\"Cyber security news for a stack\",\"readOnlyHint\":true,"
+    "\"annotations\":{\"title\":\"Search cyber security news for a stack\",\"readOnlyHint\":true,"
     "\"destructiveHint\":false,\"idempotentHint\":true,\"openWorldHint\":true},"
     "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"names\":{\"type\":\"string\","
     "\"description\":\"Product, package or CVE names, one a line or comma separated.\"}},"

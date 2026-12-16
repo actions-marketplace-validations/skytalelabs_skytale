@@ -56,7 +56,7 @@ static void load_settings(const char *home, const char *env_api_key, ClientConfi
 /* Which index the run searches. A news run is the news index's alone; an MCP
  * session is the scanner's, and may also name the news index. */
 static void choose_index(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode mode) {
-    if (cli->news) (void)client_identity_use_index(&h->identity, NEWS_HOST_TOOL_INDEX);
+    if (skytale_cli_news(cli)) (void)client_identity_use_index(&h->identity, NEWS_HOST_TOOL_INDEX);
     else if (mode == SKYTALE_MODE_MCP) h->second_index = NEWS_HOST_TOOL_INDEX;
 }
 

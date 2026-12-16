@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.12
+
+- New: `skytale search news nginx openssl` searches the cyber security news for the names you give, with no file to write first.
+
 ## 0.0.11
 
 - Maintenance release

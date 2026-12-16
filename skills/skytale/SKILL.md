@@ -511,6 +511,7 @@ git diff main...HEAD | ~/.skytale/bin/skytale search -
 ~/.skytale/bin/skytale search package-lock.json --base old-lock.json --depth 0
 git ls-files '*.py' '*.rs' | ~/.skytale/bin/skytale search --files-from -
 ~/.skytale/bin/skytale search sbom.cdx.json --sarif > results.sarif
+~/.skytale/bin/skytale search news nginx openssl tailscale
 ~/.skytale/bin/skytale --usage
 ~/.skytale/bin/skytale --known-answers
 ```
@@ -518,6 +519,7 @@ git ls-files '*.py' '*.rs' | ~/.skytale/bin/skytale search --files-from -
 | Flag | The argument it gives |
 |---|---|
 | `search <file\|->` | `dependencies`, `code` or `diff`, read off the file (its contents; `-` reads stdin) |
+| `search news <name>...` | the `news` tool's `names`, one argument a name |
 | `--dependencies <file\|->` | `dependencies` |
 | `--code <file\|->` | `code` |
 | `--diff <file\|->` | `diff` |

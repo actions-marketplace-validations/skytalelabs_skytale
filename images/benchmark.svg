@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="Vulnerabilities missed that Skytale found: Trivy 4,942, Grype 4,571, Dependabot 2,973. 1,316 recent GitHub projects · 11 Dec 2026.">
+<rect width="960" height="300" fill="#12305A"/>
+<g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<text x="56" y="64" font-size="14" letter-spacing="1.2" fill="#A9CBF0">VULNERABILITIES MISSED THAT SKYTALE FOUND</text>
+<g font-size="12" fill="#A9CBF0"><rect x="620" y="53" width="10" height="10" fill="#F7FBFE"/><text x="636" y="63">CRITICAL TO HIGH</text><rect x="780" y="53" width="10" height="10" fill="#4B8DD2"/><text x="796" y="63">LOW TO MEDIUM</text></g>
+<g font-size="20" fill="#F7FBFE">
+<text x="56" y="122">Trivy</text><rect x="220" y="110" width="186" height="14" fill="#F7FBFE"/><rect x="406" y="110" width="374" height="14" fill="#4B8DD2"/><text x="904" y="122" text-anchor="end" font-weight="500">4,942</text>
+<text x="56" y="170">Grype</text><rect x="220" y="158" width="148" height="14" fill="#F7FBFE"/><rect x="368" y="158" width="370" height="14" fill="#4B8DD2"/><text x="904" y="170" text-anchor="end" font-weight="500">4,571</text>
+<text x="56" y="218">Dependabot</text><rect x="220" y="206" width="80" height="14" fill="#F7FBFE"/><rect x="300" y="206" width="257" height="14" fill="#4B8DD2"/><text x="904" y="218" text-anchor="end" font-weight="500">2,973</text>
+</g>
+<text x="56" y="268" font-size="13" fill="#A9CBF0">1,316 recent GitHub projects · 11 Dec 2026</text>
+<text x="904" y="268" font-size="13" fill="#A9CBF0" text-anchor="end">skytalelabs.com</text>
+</g>
+</svg>

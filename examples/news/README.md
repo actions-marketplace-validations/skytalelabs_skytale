@@ -17,6 +17,12 @@ the file.
 
 ## 2. Try it
 
+Ask about a few names first:
+
+    ~/.skytale/bin/skytale search news nginx openssl
+
+Then the digest of the whole stack:
+
     ~/.skytale/bin/skytale --digest --news ~/.skytale/stack.txt
 
 The first run prints every story of the last 30 days that names your

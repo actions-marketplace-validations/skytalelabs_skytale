@@ -153,6 +153,11 @@ whose staged change adds a vulnerable package:
       2) echo "the search did not complete: not checked" >&2 ;;
     esac
 
+**The news about what you run.** The recent cyber security news that
+names any of them:
+
+    ~/.skytale/bin/skytale search news nginx openssl tailscale
+
 **Every morning.** A cyber news feed for your tech stack, from cron:
 list what you run in `~/.skytale/stack.txt`, one name a line, and each
 weekday at 08:00 the new stories are appended to a file. A run with
@@ -230,6 +235,7 @@ What to search. `-` in place of a file reads standard input.
 | `--code <file>` | The file is one source file. |
 | `--diff <file>` | The file is a unified diff. |
 | `--files-from <list>` | Search every file the list names, one path per line, in one run. Each report follows a `== <path>` line, as text. The exit status is 1 if any file has a finding, else 2 if any was not checked. |
+| `search news <name>...` | Cyber security news about the names given: products, packages or CVE ids. A file called `news` is searched as `./news`. |
 | `--news <file>` | Cyber security news about the names in the file, one a line: products, packages or CVE ids. |
 | `--digest` | With `--news` or a manifest: only the news not shown before, one line a story. Nothing new prints nothing. |
 | `--seen <file>` | With `--digest`: where the stories already shown are remembered. Kept with the index data when absent. |
