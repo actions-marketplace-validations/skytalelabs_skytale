@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/skytalelabs/skytale/actions/workflows/scan.yml"><img src="https://github.com/skytalelabs/skytale/actions/workflows/scan.yml/badge.svg" alt="Scan"></a>
+<a href="https://github.com/skytalelabs/skytale-action-check/actions/workflows/check.yml"><img src="https://github.com/skytalelabs/skytale-action-check/actions/workflows/check.yml/badge.svg" alt="Action check"></a>
 <a href="#-verify-a-release"><img src="https://img.shields.io/badge/releases-signed-2ea44f" alt="Releases: signed"></a>
 <a href="#-how-the-encryption-protects-you"><img src="https://img.shields.io/badge/encryption-FHE-6f42c1" alt="Encryption: FHE"></a>
 <img src="https://img.shields.io/badge/platforms-macOS_arm64_%7C_Linux_x86__64-0e8a8a" alt="Platforms: macOS arm64, Linux x86_64">
@@ -29,7 +29,7 @@ On 11 December 2026 we ran Trivy, Grype, Dependabot and Skytale over the lockfil
 <img src="images/benchmark.svg" alt="Vulnerabilities missed that Skytale found: Trivy 4,942, Grype 4,571, Dependabot 2,973. 1,316 recent GitHub projects, 11 December 2026." width="840">
 </p>
 
-A miss counts only when someone other than us confirms it: osv.dev lists the vulnerability for that exact version, or another scanner reports it too. The full method is on the [benchmark page](https://skytalelabs.com/scanner-benchmark.html).
+The full method is on the [benchmark page](https://skytalelabs.com/scanner-benchmark.html).
 
 <p align="center">
 <img src="images/surface-agent.svg" alt="In your agent: asked to check a pull request, the agent calls the skytale search tool on the diff, lists the advisories by severity and offers the upgrade." width="840">
@@ -42,6 +42,18 @@ A miss counts only when someone other than us confirms it: osv.dev lists the vul
 <p align="center">
 <img src="images/surface-ci.svg" alt="In CI: the check fails on the pull request line that adds requests 2.19.0, with the advisory ids and the version to upgrade to." width="840">
 </p>
+
+<br>
+
+## 📰 Security news for your tech stack
+
+Name what you run and Skytale searches the cyber security news for the stories relevant to it: exploited flaws, vendor advisories, malicious packages and breaches. Nothing else.
+
+```bash
+~/.skytale/bin/skytale search news nginx openssl tailscale
+```
+
+Put it on a timer and only new stories reach you: [examples/news](examples/news).
 
 <br>
 

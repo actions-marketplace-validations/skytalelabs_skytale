@@ -79,7 +79,10 @@ fi
 # Remove local files
 chmod -R u+rwX "$SKYTALE_HOME" 2>/dev/null || true
 # The agent skill install.sh copied beside each host's MCP entry.
-rm -rf "$HOME/.claude/skills/skytale" "$HOME/.codex/skills/skytale"
+rm -rf "$HOME/.claude/skills/skytale" "$HOME/.codex/skills/skytale" "$HOME/.openclaw/skills/skytale"
+if command -v openclaw >/dev/null 2>&1; then
+    openclaw mcp unset "$PRODUCT" >/dev/null 2>&1 || true
+fi
 # The skill's earlier name, which an install that never updated still holds.
 rm -rf "$HOME/.claude/skills/skytale-scanner" "$HOME/.codex/skills/skytale-scanner"
 

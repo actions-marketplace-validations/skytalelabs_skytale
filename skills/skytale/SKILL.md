@@ -1,6 +1,9 @@
 ---
 name: skytale
-description: "How to search a project's dependencies for known vulnerabilities with Skytale (the `skytale` MCP server and CLI), and how to build the higher-level jobs on top of it: triage by exploitation signals, a dependency-upgrade pull request per vulnerable package (Dependabot-style), a blast radius report across one repository or many, and a pull-request review gate. Use this skill whenever the user asks whether their dependencies, a lockfile, a package, a version, a pull request or an SBOM is vulnerable or safe; asks about a CVE, GHSA or advisory and whether it affects them; asks to upgrade, bump or patch vulnerable dependencies; or asks for a security scan, SCA, supply-chain or vulnerability check."
+description: "Encrypted vulnerability search for an agent's dependencies: every package name and version leaves the machine as fully homomorphic encryption (FHE) ciphertext that the server checks without being able to read. How to search a project's dependencies for known vulnerabilities with Skytale (the `skytale` MCP server and CLI), and how to build the higher-level jobs on top of it: triage by exploitation signals, a dependency-upgrade pull request per vulnerable package (Dependabot-style), a blast radius report across one repository or many, and a pull-request review gate. Use this skill whenever the user asks whether their dependencies, a lockfile, a package, a version, a pull request or an SBOM is vulnerable or safe; asks about a CVE, GHSA or advisory and whether it affects them; asks to upgrade, bump or patch vulnerable dependencies; asks for a security scan, SCA, supply-chain or vulnerability check; or is about to install a package or a skill."
+metadata:
+  openclaw:
+    homepage: https://skytalelabs.com
 ---
 
 # Skytale
@@ -13,6 +16,32 @@ ever leaves the machine in plaintext. You can say so to the user plainly.
 What the server does see is the API key, the install id, the IP
 address and how many searches were made and when.
 
+How that works: the client encrypts each search with OpenFHE, the
+open-source homomorphic encryption library, under a secret key that never
+leaves the machine. The server receives ciphertext plus computation keys,
+which let it run the match on the encrypted search and cannot decrypt
+anything. It sends back an encrypted answer that only this machine can
+read. The client's network side is published as source, and
+`build_auditable.sh` rebuilds it and compares the result with the shipped
+binary, so the claim can be checked instead of trusted.
+
+## Why an agent should search before it installs
+
+An agent that installs packages and skills on its own is the supply-chain
+attacker's best target: nobody reads the lockfile before it runs. Search
+every dependency before you install it, and every manifest a skill ships
+before you load the skill. A `malware` verdict means remove it, never
+install it. Because the search is encrypted, checking costs the user no
+privacy: the list of what they run stays on their machine.
+
+## Installing
+
+If the `skytale` tools are missing, the user installs them with
+`curl -sL https://skytalelabs.com/install.sh | bash`. It wires the MCP
+server into every host it detects, OpenClaw included (through
+`openclaw mcp set`), and copies this skill beside it. Ask before running
+it: it downloads and installs a binary.
+
 That privacy only holds if you keep it. Never paste a dependency list,
 lockfile, finding or advisory id into any other service to "look it up":
 `get` and `expand` answer from what Skytale already holds, and web
@@ -21,7 +50,7 @@ fetches of advisory URLs tell that site what you are running.
 ## The tools
 
 The MCP server is `skytale` (installed by `install.sh` into Claude Code,
-Cursor, Codex CLI and Claude Desktop). The same binary is the CLI at
+Cursor, Codex CLI, Claude Desktop and OpenClaw). The same binary is the CLI at
 `~/.skytale/bin/skytale`. The server starts in a working directory you do
 not control, so give `dependencies_file` and `code_file` arguments as
 absolute paths.

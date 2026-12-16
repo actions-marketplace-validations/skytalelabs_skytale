@@ -1,0 +1,123 @@
+Skytale Binary Licence
+Version 1.0, 17 December 2026
+SPDX-License-Identifier: LicenseRef-Skytale-Binary
+
+Licensor:       Skytale Labs Ltd ("we").
+Covered work:   (a) lib/skytale-planner, the closed component a Skytale
+                release ships as a prebuilt executable, in every version we
+                publish, including the ones an update installs; and
+                (b) the protected data: the warmup files the clients
+                download, the index tables they hold, and the keys our
+                service issues to open them.
+
+Copyright 2026 Skytale Labs Ltd.
+
+By installing, copying or running the covered work you accept these terms. If
+you do not accept them you have no licence to it and must not use it.
+
+These terms stand on their own: they bind anyone who holds a copy, with or
+without a Skytale account. They follow the terms of service at
+https://skytalelabs.com/terms.html, which also govern your use of our hosted
+service if you have an account. If you hold a signed Enterprise agreement
+with us, that agreement governs wherever it differs from this file.
+
+1. The licence
+
+We grant you a limited, non-exclusive, non-transferable licence to run
+lib/skytale-planner, and to let it use the protected data, as part of the
+release it ships in, on machines you control, for your own work or your
+organisation's. Your staff, and contractors working for you, may use it on
+your behalf, and you are responsible for what they do with it. The covered
+work is licensed, not sold.
+
+2. Passing a release on
+
+You may give others a complete Skytale release, as we published and signed
+it, unmodified except for uncompressing the archive it ships in, with this
+file, LICENSE and THIRD-PARTY-NOTICES in place, provided you do not charge
+for it. Whoever receives it is licensed by us, under these terms, and not by
+you. You may not redistribute lib/skytale-planner on its own, or the
+protected data in any form.
+
+3. What you may not do
+
+You may not:
+
+  - reverse engineer, decompile, disassemble, extract or tamper with the
+    covered work, or derive from it its source code, algorithms, index
+    structure or data formats;
+
+  - decrypt, copy or use the protected data other than by running an
+    unmodified lib/skytale-planner, or reconstruct, extract, crawl or scrape
+    the index, in whole or in part, or use the covered work to build a
+    competing search index or dataset;
+
+  - get round any technical protection on the covered work;
+
+  - use the covered work in any way that would make it, or any part of it,
+    subject to an open-source licence;
+
+  - sell, rent or sub-license the covered work, or offer it, or access to
+    it, to third parties as a service of your own;
+
+  - remove or obscure any notice of ownership on it.
+
+Each of these applies except to the extent the law lets you do so regardless
+of this clause.
+
+4. Ownership
+
+The covered work, and the index it reads, remain our property or that of our
+licensors. These terms grant you only the licence in sections 1 and 2 and
+nothing else, by implication or otherwise. All rights not expressly granted
+are reserved. Skytale, Skytale Labs and the Skytale logo are our marks, and
+nothing here grants a right in them.
+
+5. When the licence ends
+
+This licence ends automatically if you break these terms. Where you use the
+covered work under a Skytale account, it also ends when that account closes,
+as the terms of service say. When it ends you must stop using the covered
+work and delete your copies of it. Sections 4, 7 and 8 carry on.
+
+6. What this licence does not cover
+
+The rest of a release is the scanner's host: its source, and the executable
+built from that source, under the Business Source License 1.1 whose text is
+the LICENSE file beside this one. The third-party libraries the release links
+stay under their own licences, whose texts are in the THIRD-PARTY-NOTICES
+file beside this one. Nothing here takes away a right those licences give
+you, or limits what they let you do with the code they cover.
+
+7. No warranty, and liability
+
+The covered work is provided as is, without warranty of any kind, to the
+extent the law allows. Nothing in these terms excludes or limits liability
+for death or personal injury caused by negligence, for fraud, or for anything
+else the law does not allow to be excluded or limited, and a consumer keeps
+every right the law gives them that cannot be excluded.
+
+Subject to that: where the terms of service apply to you, their warranties,
+disclaimers and limits of liability are the ones that apply to the covered
+work. Where they do not, we supply it free of charge and our total liability
+to you arising from it is limited to £100.
+
+8. General
+
+You must follow the export-control and sanctions law that applies to you and
+to us when you use the covered work or pass a release on.
+
+A later release may ship a later version of this licence, and the version a
+release ships is the one that governs that release.
+
+A failure to enforce a term is not a waiver of it. We may assign this licence
+to a successor to our business that takes on our obligations.
+
+These terms are governed by the law of England and Wales, and the courts of
+England and Wales have exclusive jurisdiction, except that a consumer keeps
+the protections of the law where they live and may bring a claim in their
+home country where the law gives them that right. If any part of these terms
+is unenforceable the rest stands.
+
+For licensing arrangements other than these, write to
+support@skytalelabs.com.

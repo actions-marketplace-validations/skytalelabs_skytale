@@ -114,7 +114,7 @@
     "  for SKDIR in \"$BIN\"/skills/*/; do\n" \
     "    [ -f \"$SKDIR/SKILL.md\" ] || continue\n" \
     "    SKNAME=${SKDIR%%/}; SKNAME=${SKNAME##*/}\n" \
-    "    for SKHOST in \"$HOME/.claude/skills\" \"$HOME/.codex/skills\"; do\n" \
+    "    for SKHOST in \"$HOME/.claude/skills\" \"$HOME/.codex/skills\" \"$HOME/.openclaw/skills\"; do\n" \
     /* The skill's earlier name moves to this one, so only one loads. */ \
     "      [ ! -d \"$SKHOST/skytale-scanner\" ] || { rm -rf \"$SKHOST/$SKNAME\"; mv \"$SKHOST/skytale-scanner\" \"$SKHOST/$SKNAME\"; }\n" \
     "      [ -f \"$SKHOST/$SKNAME/SKILL.md\" ] || continue\n" \

@@ -89,9 +89,8 @@ The step runs on Linux x86_64 and macOS arm64, and needs Node.js and
 `openssl` on the runner. GitHub's hosted `ubuntu-latest` has both; a Linux
 arm64 runner stops at the install with "No release for".
 
-`@v0` points at the newest release of this major version; the full
-release tag a release prints (`@v<version>+<commit>.<date>`) pins one
-exact release. The workflow runs unchanged on GitHub Actions,
+`@v0` points at the newest release of this major version; a release
+tag such as `@v0.0.13` pins one exact release. The workflow runs unchanged on GitHub Actions,
 Gitea Actions and Forgejo Actions, hosted or self-hosted. A Gitea Actions or
 Forgejo Actions runner configured to resolve bare action names somewhere
 other than GitHub needs the full URL form,

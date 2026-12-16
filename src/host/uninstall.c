@@ -6,14 +6,22 @@
 #endif
 #include "uninstall.h"
 
+#include <fcntl.h>
 #include <ftw.h>
+#include <spawn.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 
 #include "atomic_io.h"
 #include "json_scan.h"
 #include "json_walk.h"
+
+extern char **environ;
+
+/* Where each host keeps the skill the installer copies, under $HOME. */
+static const char *const SKILL_DIRS[] = {".claude/skills", ".codex/skills", ".openclaw/skills"};
 
 /* nftw() descriptors held open at once: the install tree is shallow. */
 static const int REMOVE_TREE_FDS = 8;
@@ -245,7 +253,32 @@ int uninstall_remove_tree(const char *path) {
     return nftw(path, remove_entry, REMOVE_TREE_FDS, FTW_DEPTH | FTW_PHYS);
 }
 
-const UninstallOps UNINSTALL_REAL_OPS = {uninstall_edit_config, uninstall_remove_tree};
+/* `openclaw mcp <verb> <product>`, silenced: its exit status, or -1 when
+ * there is no CLI to run. */
+static int run_openclaw(const char *verb, const char *product) {
+    posix_spawn_file_actions_t quiet;
+    posix_spawn_file_actions_init(&quiet);
+    (void)posix_spawn_file_actions_addopen(&quiet, 0, "/dev/null", O_RDONLY, 0);
+    (void)posix_spawn_file_actions_addopen(&quiet, 1, "/dev/null", O_WRONLY, 0);
+    (void)posix_spawn_file_actions_adddup2(&quiet, 1, 2);
+    char *const argv[] = {"openclaw", "mcp", (char *)verb, (char *)product, NULL};
+    pid_t pid = -1;
+    const int rc = posix_spawnp(&pid, "openclaw", &quiet, NULL, argv, environ);
+    posix_spawn_file_actions_destroy(&quiet);
+    if (rc != 0) return -1;
+    int status = 0;
+    (void)waitpid(pid, &status, 0);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+/* `unset` exits 1 for an entry that is not there, so `show` asks first. */
+int uninstall_unset_openclaw(const char *product) {
+    if (run_openclaw("show", product) != 0) return 0;
+    return run_openclaw("unset", product) == 0 ? 1 : -1;
+}
+
+const UninstallOps UNINSTALL_REAL_OPS = {uninstall_edit_config, uninstall_remove_tree,
+                                         uninstall_unset_openclaw};
 
 /* Every host config, with one line per file actually rewritten. Non-zero
  * when one of them could not be. */
@@ -262,6 +295,32 @@ static int clean_configs(const UninstallTarget *t, const UninstallOps *ops, FILE
             (void)fprintf(out, "Could not rewrite %s\n", configs[i].path);
             failed = 1;
         }
+    }
+    return failed;
+}
+
+/* OpenClaw's config is JSON5 its running service rewrites, so its CLI drops the entry. */
+static int clean_openclaw(const UninstallTarget *t, const UninstallOps *ops, FILE *out) {
+    const int rc = ops->unset_openclaw(t->product);
+    if (rc > 0) (void)fprintf(out, "Removed the %s entry from OpenClaw\n", t->product);
+    if (rc < 0)
+        (void)fprintf(out, "Could not remove the %s entry from OpenClaw: run "
+                           "openclaw mcp unset %s\n", t->product, t->product);
+    return rc < 0;
+}
+
+/* The skill each host was given a copy of; an absent one is skipped. */
+static int remove_skills(const UninstallTarget *t, const UninstallOps *ops, FILE *out) {
+    int failed = 0;
+    for (size_t i = 0; i < sizeof(SKILL_DIRS) / sizeof(SKILL_DIRS[0]); i++) {
+        char path[UNINSTALL_PATH_MAX];
+        struct stat st;
+        (void)snprintf(path, sizeof(path), "%s/%s/%s", t->home ? t->home : "",
+                       SKILL_DIRS[i], t->product);
+        if (lstat(path, &st) != 0) continue;
+        const int rc = ops->remove_tree(path);
+        (void)fprintf(out, rc == 0 ? "Removed %s\n" : "Could not remove %s\n", path);
+        failed |= rc != 0;
     }
     return failed;
 }
@@ -285,6 +344,8 @@ static int remove_home(const UninstallTarget *t, const UninstallOps *ops, FILE *
 
 int uninstall_run(const UninstallTarget *t, const UninstallOps *ops, FILE *out) {
     int failed = clean_configs(t, ops, out);
+    failed |= clean_openclaw(t, ops, out);
+    failed |= remove_skills(t, ops, out);
     failed |= remove_home(t, ops, out);
     (void)fprintf(out, "%s uninstalled. Your API key is still valid if you "
                        "reinstall.\n", t->product);

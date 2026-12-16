@@ -1,7 +1,8 @@
 /* `--uninstall`: drop this product's MCP entry from every host config the
- * installer writes, then delete the install directory the running binary
- * resolved. The config edits are in-place text transforms; this module reads
- * no environment, holds no state and has no network symbols. */
+ * installer writes (OpenClaw's through its own CLI), the skill copies, then
+ * the install directory the running binary resolved. The config edits are
+ * in-place text transforms; this module reads no environment beyond the PATH
+ * that finds OpenClaw's CLI, holds no state and has no network symbols. */
 #ifndef SKYTALE_UNINSTALL_H
 #define SKYTALE_UNINSTALL_H
 
@@ -63,17 +64,22 @@ int uninstall_edit_config(const UninstallConfig *c, const char *product);
  * is gone. */
 int uninstall_remove_tree(const char *path);
 
-/* The two filesystem actions a run takes, injected by the caller. */
+/* Drop `product` from OpenClaw's servers through its own CLI, which owns
+ * that config. 1 when dropped, 0 when no CLI is on the PATH, -1 when it failed. */
+int uninstall_unset_openclaw(const char *product);
+
+/* The actions a run takes, injected by the caller. */
 typedef struct {
     int (*edit_config)(const UninstallConfig *c, const char *product);
     int (*remove_tree)(const char *path);
+    int (*unset_openclaw)(const char *product);
 } UninstallOps;
 
-/* The pair above, bound to this module's own two. */
+/* The three above, bound to this module's own. */
 extern const UninstallOps UNINSTALL_REAL_OPS;
 
-/* The whole mode: every config file, then the install directory, with one
- * line per thing removed on `out`. Returns the process exit status. */
+/* The whole mode: every config file, OpenClaw, the hosts' skill copies, then the
+ * install directory, one line per thing removed on `out`. Returns the exit status. */
 int uninstall_run(const UninstallTarget *t, const UninstallOps *ops, FILE *out);
 
 /* uninstall_run over the product, the resolved home and the process environment.

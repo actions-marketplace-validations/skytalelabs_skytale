@@ -1,4 +1,4 @@
-name: Skytale
+name: Skytale Dependency Search
 description: >-
   Search the dependencies a pull request adds and scan the source it adds,
   encrypted on the runner, and mark each finding on the line that adds it.

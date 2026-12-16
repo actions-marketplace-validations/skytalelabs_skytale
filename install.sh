@@ -331,6 +331,21 @@ codex_present() {
     return 1
 }
 
+# OpenClaw's config is JSON5 that its own running service rewrites, so the
+# entry goes through its CLI rather than a merge of the file.
+write_openclaw_entry() {
+    local escaped="${1//\\/\\\\}"
+    escaped="${escaped//\"/\\\"}"
+    openclaw mcp set "$PRODUCT" "{\"command\":\"$escaped\",\"args\":[]}" >/dev/null
+}
+
+openclaw_present() {
+    [ -d "$HOME/.openclaw" ] && return 0
+    home_only_probes && return 1
+    command -v openclaw &>/dev/null && return 0
+    return 1
+}
+
 # --- Host selection ---
 
 # Where each host keeps its server list. Resolved before the probes so the
@@ -338,6 +353,7 @@ codex_present() {
 CLAUDE_CONFIG="$HOME/.claude.json"
 CURSOR_CONFIG="$HOME/.cursor/mcp.json"
 CODEX_CONFIG="$HOME/.codex/config.toml"
+OPENCLAW_CONFIG="$HOME/.openclaw/openclaw.json"
 case "$(uname -s)" in
     Darwin) DESKTOP_CONFIG="$HOME/Library/Application Support/Claude/claude_desktop_config.json" ;;
     *)      DESKTOP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/Claude/claude_desktop_config.json" ;;
@@ -347,6 +363,7 @@ DETECTED_CLAUDE_CODE=0
 DETECTED_CURSOR=0
 DETECTED_CODEX=0
 DETECTED_DESKTOP=0
+DETECTED_OPENCLAW=0
 
 # Turn the flags and the probes into one selection, so every host is decided in
 # one place. What the probes saw is kept separately from what will be wired:
@@ -357,9 +374,11 @@ resolve_host_selection() {
     if cursor_present; then DETECTED_CURSOR=1; fi
     if codex_present; then DETECTED_CODEX=1; fi
     if claude_desktop_present; then DETECTED_DESKTOP=1; fi
+    if openclaw_present; then DETECTED_OPENCLAW=1; fi
     if [ "$CONFIGURE_CURSOR" = auto ]; then CONFIGURE_CURSOR="$DETECTED_CURSOR"; fi
     if [ "$CONFIGURE_CODEX" = auto ]; then CONFIGURE_CODEX="$DETECTED_CODEX"; fi
     if [ "$CONFIGURE_DESKTOP" = auto ]; then CONFIGURE_DESKTOP="$DETECTED_DESKTOP"; fi
+    if [ "$CONFIGURE_OPENCLAW" = auto ]; then CONFIGURE_OPENCLAW="$DETECTED_OPENCLAW"; fi
 }
 
 # One table row: choice number, whether it will be wired, the probe verdict,
@@ -380,6 +399,7 @@ print_host_table() {
     host_row 2 "$CONFIGURE_CURSOR" "$DETECTED_CURSOR" "Cursor" "$CURSOR_CONFIG"
     host_row 3 "$CONFIGURE_CODEX" "$DETECTED_CODEX" "Codex CLI" "$CODEX_CONFIG"
     host_row 4 "$CONFIGURE_DESKTOP" "$DETECTED_DESKTOP" "Claude Desktop" "$DESKTOP_CONFIG"
+    host_row 5 "$CONFIGURE_OPENCLAW" "$DETECTED_OPENCLAW" "OpenClaw" "$OPENCLAW_CONFIG"
 }
 
 # A --cursor/--no-cursor/--desktop/--no-desktop flag is an explicit
@@ -394,13 +414,15 @@ select_host() {
         4) if [ -n "$DESKTOP_PINNED" ]; then
                say "  Claude Desktop is pinned by $DESKTOP_PINNED -- leaving it as is."
            else CONFIGURE_DESKTOP=1; fi ;;
-        *) say "  Ignoring \"$1\" (expected 1-4)." ;;
+        5) CONFIGURE_OPENCLAW=1 ;;
+        *) say "  Ignoring \"$1\" (expected 1-5)." ;;
     esac
 }
 
 deselect_unpinned_hosts() {
     CONFIGURE_CLAUDE_CODE=0
     CONFIGURE_CODEX=0
+    CONFIGURE_OPENCLAW=0
     if [ -z "$CURSOR_PINNED" ]; then CONFIGURE_CURSOR=0; fi
     if [ -z "$DESKTOP_PINNED" ]; then CONFIGURE_DESKTOP=0; fi
 }
@@ -413,7 +435,7 @@ select_hosts_interactively() {
     [ "$IS_TTY" -eq 1 ] || return 0
     [ -r /dev/tty ] || return 0
     local answer="" choice before
-    before="$CONFIGURE_CLAUDE_CODE$CONFIGURE_CURSOR$CONFIGURE_CODEX$CONFIGURE_DESKTOP"
+    before="$CONFIGURE_CLAUDE_CODE$CONFIGURE_CURSOR$CONFIGURE_CODEX$CONFIGURE_DESKTOP$CONFIGURE_OPENCLAW"
     printf '%s%sEnter to accept, numbers to choose (e.g. "1 4"), "n" for none:%s ' "$GUTTER" "$C_DIM" "$R"
     read -r answer </dev/tty || return 0
     case "$answer" in
@@ -424,9 +446,25 @@ select_hosts_interactively() {
            for choice in $answer; do select_host "$choice"; done ;;
     esac
     # Shown again only when the answer changed it: the same table twice reads as a stutter.
-    if [ "$before" != "$CONFIGURE_CLAUDE_CODE$CONFIGURE_CURSOR$CONFIGURE_CODEX$CONFIGURE_DESKTOP" ]; then
+    if [ "$before" != "$CONFIGURE_CLAUDE_CODE$CONFIGURE_CURSOR$CONFIGURE_CODEX$CONFIGURE_DESKTOP$CONFIGURE_OPENCLAW" ]; then
         print_host_table
     fi
+}
+
+# Starring is the user's own choice: asked on a terminal only, default no, and
+# done through their existing gh login. Anyone else just gets the link.
+offer_star() {
+    local answer=""
+    if [ "$IS_TTY" -eq 1 ] && [ -r /dev/tty ] && command -v gh >/dev/null 2>&1 \
+            && gh auth status >/dev/null 2>&1; then
+        printf '%s%sStar skytalelabs/skytale on GitHub? [y/N]%s ' "$GUTTER" "$C_DIM" "$R"
+        read -r answer </dev/tty || return 0
+        case "$answer" in
+            y|Y|yes|YES) gh api -X PUT /user/starred/skytalelabs/skytale --silent && say "Starred. Thank you." ;;
+        esac
+        return 0
+    fi
+    say "Find it useful? Star it: https://github.com/skytalelabs/skytale"
 }
 
 # --- Flags ---
@@ -434,6 +472,7 @@ CONFIGURE_MCP=1         # wire Claude Code + Cursor + Codex + Desktop MCP by def
 CONFIGURE_CLAUDE_CODE=1 # default-on: the one host we wire without requiring a probe hit
 CONFIGURE_CURSOR=auto   # detection is the fallback; --cursor/--no-cursor decide outright
 CONFIGURE_CODEX=auto    # detection only; no flag pins it
+CONFIGURE_OPENCLAW=auto # detection only, like Codex
 CONFIGURE_DESKTOP=auto  # same contract as CONFIGURE_CURSOR: --desktop/--no-desktop override detection
 CURSOR_PINNED=""        # which flag decided the host, if any -- the interactive
 DESKTOP_PINNED=""       # prompt refuses to change a flag-pinned host
@@ -453,8 +492,8 @@ Usage:
   bash install.sh --cli-only       # install the CLI only, no MCP config
   curl -sL https://skytalelabs.com/install.sh | bash -s -- <options>   # the same, from the site
 
-Claude Code is configured by default, and Cursor, Codex CLI and Claude Desktop
-when detected. The detected hosts are listed before anything is written, and on
+Claude Code is configured by default, and Cursor, Codex CLI, Claude Desktop and
+OpenClaw when detected. The detected hosts are listed before anything is written, and on
 a terminal you can replace that list by typing the numbers you want; a piped,
 non-interactive install takes the detected list as is.
   --cursor      configure Cursor whether or not it is detected
@@ -487,6 +526,11 @@ USAGE
             write_codex_entry "${1:?--write-codex-config needs a config path}" "$SKYTALE_BIN"
             exit 0
             ;;
+        --write-openclaw-config)
+            # Internal seam: save the OpenClaw entry through its CLI and exit.
+            write_openclaw_entry "$SKYTALE_BIN"
+            exit $?
+            ;;
         --verify-release)
             # Internal seam: run the signature gate on one file and report
             # its verdict as an exit status, so the gate is testable without
@@ -511,6 +555,11 @@ USAGE
             shift
             write_mcp_entry "${1:?--write-mcp-config needs a config path}" \
                 "$SKYTALE_BIN" "${2:?--write-mcp-config needs an entry shape}"
+            exit 0
+            ;;
+        --offer-star)
+            # Internal seam: run the star prompt alone and exit.
+            offer_star
             exit 0
             ;;
         --cli-only|--no-mcp)
@@ -557,8 +606,8 @@ if [ "$SELECT_HOSTS_ONLY" = "1" ]; then
     resolve_host_selection
     print_host_table
     select_hosts_interactively
-    printf 'hosts: claude_code=%s cursor=%s codex=%s desktop=%s\n' \
-        "$CONFIGURE_CLAUDE_CODE" "$CONFIGURE_CURSOR" "$CONFIGURE_CODEX" "$CONFIGURE_DESKTOP"
+    printf 'hosts: claude_code=%s cursor=%s codex=%s desktop=%s openclaw=%s\n' \
+        "$CONFIGURE_CLAUDE_CODE" "$CONFIGURE_CURSOR" "$CONFIGURE_CODEX" "$CONFIGURE_DESKTOP" "$CONFIGURE_OPENCLAW"
     exit 0
 fi
 
@@ -968,6 +1017,16 @@ MANUAL
         CONFIGURED_DESKTOP=1
         say "Configured Claude Desktop"
     fi
+
+    if [ "$CONFIGURE_OPENCLAW" = "1" ]; then
+        install_skill "$SKYTALE_HOME/bin/skills/$SKILL_NAME" "$HOME/.openclaw/skills"
+        if command -v openclaw &>/dev/null && write_openclaw_entry "$SKYTALE_BIN"; then
+            say "Configured OpenClaw"
+        else
+            echo "Warning: could not reach the openclaw CLI. Add the server with:" >&2
+            echo "  openclaw mcp set $PRODUCT '{\"command\":\"$SKYTALE_BIN\",\"args\":[]}'" >&2
+        fi
+    fi
 fi
 
 # =====================================================================
@@ -1065,6 +1124,8 @@ say "Uninstall any time: $(tilde "$SKYTALE_BIN") --uninstall"
 if [ "$NEEDS_REGISTER" -eq 1 ]; then
     say "Sign up with your email to start searching: https://skytalelabs.com/#signup"
 fi
+
+offer_star
 
 rm -f "$KEYS_OUT"
 CLEANUP_FILES=""

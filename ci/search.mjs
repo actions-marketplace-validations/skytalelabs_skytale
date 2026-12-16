@@ -129,15 +129,18 @@ const exploited = (advisory) => {
   return Boolean(e.kev || (e.ssvc && e.ssvc.active));
 };
 
-/** The affected pins of one report, at the file and line the diff gives,
- * or at `file` line 1 for a whole-file report. */
+/** A pin standing for a range of versions has no version of its own. */
+const pinVersion = (p) => p.version ?? `${p.version_range.from} to ${p.version_range.to}`;
+
+/** The affected pins of one report, at the file and line the diff gives;
+ * a whole-file report places no pin on a line, so its rows name `file` only. */
 export function findings(report, file) {
   return (report.pins || []).filter((p) => p.status === "affected").map((p) => {
     const advisories = p.advisories || [];
     const severity = advisories.map((a) => a.severity || "").sort((a, b) => rank(b) - rank(a))[0] || "";
     return {
-      file: p.file || file, line: p.line || 1, ecosystem: p.ecosystem, name: p.name,
-      version: p.version, severity, exploited: advisories.some(exploited),
+      file: p.file || file, line: p.line || 0, ecosystem: p.ecosystem, name: p.name,
+      version: pinVersion(p), severity, exploited: advisories.some(exploited),
       advisories: advisories.map((a) => a.id), more: p.more_advisories || 0,
       fixed: (p.upgrade && p.upgrade.fixed) || "", via: p.via || [],
     };
@@ -193,7 +196,7 @@ const escProp = (s) => escData(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
 /** The one comment shape of the action: a level, the file and line it
  * attaches to, a title and a body. Both halves render through it. */
 export function command({ level, file, line, title, body }) {
-  const where = file ? `file=${escProp(file)},line=${line},` : "";
+  const where = file ? `file=${escProp(file)},${line ? `line=${line},` : ""}` : "";
   return `::${level} ${where}title=${escProp(title)}::${escData(body)}`;
 }
 
@@ -222,7 +225,7 @@ export function summary(out, scan, scope) {
   if (out.findings.length) {
     lines.push("", "| Pin | Where | Severity | Advisories | Upgrade to |", "|---|---|---|---|---|");
     for (const f of out.findings) {
-      lines.push(`| ${f.name} ${f.version} (${f.ecosystem}) | ${f.file ? `${f.file}:${f.line}` : "-"} | ` +
+      lines.push(`| ${f.name} ${f.version} (${f.ecosystem}) | ${f.file ? `${f.file}${f.line ? `:${f.line}` : ""}` : "-"} | ` +
         `${f.severity || "-"}${f.exploited ? ", exploited" : ""} | ${f.advisories.join(", ")} | ${f.fixed || "-"} |`);
     }
   }
