@@ -14,7 +14,6 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/skytalelabs/skytale-action-check/actions/workflows/check.yml"><img src="https://github.com/skytalelabs/skytale-action-check/actions/workflows/check.yml/badge.svg" alt="Action check"></a>
 <a href="#-verify-a-release"><img src="https://img.shields.io/badge/releases-signed-2ea44f" alt="Releases: signed"></a>
 <a href="#-how-the-encryption-protects-you"><img src="https://img.shields.io/badge/encryption-FHE-6f42c1" alt="Encryption: FHE"></a>
 <img src="https://img.shields.io/badge/platforms-macOS_arm64_%7C_Linux_x86__64-0e8a8a" alt="Platforms: macOS arm64, Linux x86_64">
