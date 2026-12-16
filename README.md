@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+<a href="https://github.com/marketplace/actions/skytale-dependency-search"><img src="https://img.shields.io/badge/Marketplace-Skytale_Dependency_Search-2088FF?logo=github" alt="GitHub Marketplace: Skytale Dependency Search"></a>
 <a href="#-verify-a-release"><img src="https://img.shields.io/badge/releases-signed-2ea44f" alt="Releases: signed"></a>
 <a href="#-how-the-encryption-protects-you"><img src="https://img.shields.io/badge/encryption-FHE-6f42c1" alt="Encryption: FHE"></a>
 <img src="https://img.shields.io/badge/platforms-macOS_arm64_%7C_Linux_x86__64-0e8a8a" alt="Platforms: macOS arm64, Linux x86_64">
@@ -124,6 +125,8 @@ Add `--json` or `--sarif` for a machine-readable report.
 <br>
 
 ## ⚙️ In CI
+
+The action is on the GitHub Marketplace as [Skytale Dependency Search](https://github.com/marketplace/actions/skytale-dependency-search).
 
 ```yaml
 - uses: skytalelabs/skytale@v0
