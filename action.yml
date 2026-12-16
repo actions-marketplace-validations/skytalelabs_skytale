@@ -1,8 +1,7 @@
 name: Skytale Dependency Search
 description: >-
-  Search the dependencies a pull request adds and scan the source it adds,
-  encrypted on the runner, and mark each finding on the line that adds it.
-  Runs on GitHub Actions, Gitea Actions and Forgejo Actions.
+  Search the dependencies and source a pull request adds, encrypted on the
+  runner, and mark each finding on its line.
 branding:
   icon: shield
   color: blue
