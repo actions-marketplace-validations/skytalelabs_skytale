@@ -19,6 +19,7 @@
 <a href="#-how-the-encryption-protects-you"><img src="https://img.shields.io/badge/encryption-FHE-6f42c1" alt="Encryption: FHE"></a>
 <img src="https://img.shields.io/badge/platforms-macOS_arm64_%7C_Linux_x86__64-0e8a8a" alt="Platforms: macOS arm64, Linux x86_64">
 <a href="#-licence"><img src="https://img.shields.io/badge/licence-BSL_1.1-blue" alt="Licence: BSL 1.1"></a>
+<a href="https://glama.ai/mcp/servers/skytalelabs/skytale"><img src="https://glama.ai/mcp/servers/skytalelabs/skytale/badges/score.svg" alt="Skytale MCP server on Glama"></a>
 </p>
 
 ## Your current vulnerability scanner won't cut it
