@@ -1,5 +1,5 @@
 [Unit]
-Description=Fetch the cyber news feed every weekday morning
+Description=Fetch threat intelligence for your stack every weekday morning
 
 [Timer]
 OnCalendar=Mon..Fri 08:00

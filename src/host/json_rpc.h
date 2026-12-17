@@ -34,11 +34,6 @@ typedef struct {
     JsonStr param_code;
     JsonStr param_code_file; /* a source file read here, in place of param_code */
 
-    /* feedback tool params */
-    JsonStr param_kind;
-    JsonStr param_text;
-    JsonStr param_reply_to;
-
 } JsonRpcReq;
 
 /* Parse the top-level JSON-RPC request object. 0 on success, -1 when the

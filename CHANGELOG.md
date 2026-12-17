@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.15
+
+- Fixed: a thorough search of a large file now sends every fingerprint.
+- New: Install from npm, PyPI or Homebrew as well as crates.io.
+- Changed: Faster searches on lockfiles with thousands of packages.
+- Changed: Removed the feedback tool, so no plain text ever leaves your machine.
+- Changed: The agent skill checks the installer's checksum before running it.
+- Fixed: The installer no longer duplicates a skill ClawHub already installed.
+- Fixed: The GitHub Action no longer warns that Node 20 is deprecated.
+
 ## 0.0.12
 
 - New: `skytale search news nginx openssl` searches news for the names given

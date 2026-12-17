@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download the signed release, verify it, confirm its source matches this src/, and
-# unpack its planner and dependencies so build_auditable.sh runs here.
+# unpack its closed component and dependencies so build_auditable.sh runs here.
 set -euo pipefail
 
 PRODUCT=skytale

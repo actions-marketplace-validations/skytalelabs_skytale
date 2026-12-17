@@ -158,7 +158,7 @@ names any of them:
 
     ~/.skytale/bin/skytale search news nginx openssl tailscale
 
-**Every morning.** A cyber news feed for your tech stack, from cron:
+**Every morning.** Threat intelligence for your tech stack, from cron:
 list what you run in `~/.skytale/stack.txt`, one name a line, and each
 weekday at 08:00 the new stories are appended to a file. A run with
 nothing new prints nothing. `examples/news/` has this line and a systemd

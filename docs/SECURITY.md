@@ -6,7 +6,7 @@ Its `bin/` directory holds two programs and the source of one of them:
 - the **host**, `skytale`: it holds your keys, reads your manifests, encrypts and decrypts, and is the only part that touches
   the network. All of its source is in `src/`, the same source this
   repository carries, and you compile it yourself with `build_auditable.sh`.
-- the **planner**, `lib/skytale-planner`: Skytale's dataset-specific logic.
+- the **closed component**, `lib/skytale-planner`: Skytale's dataset-specific logic.
   It ships compiled, not as source, and the host starts it inside a sandbox
   (source in `src/planner_ipc/`) that gives it no network, no way to open
   a file, no new processes and an empty environment, only a pipe back to
@@ -24,9 +24,9 @@ or from that `bin/` directory.
   (*The count and timing of searches* below).
 - Every request Skytale makes, apart from downloading a signed
   update, is in one file you compile yourself, and that file refuses any
-  body the local encryptor did not produce, except feedback you choose to
-  send with the `feedback` tool, which goes as plain text to one endpoint.
-- The closed planner runs in a sandbox you compile and test: no
+  body the local encryptor did not produce. Nothing Skytale sends is plain
+  text.
+- The closed component runs in a sandbox you compile and test: no
   network, no files, no new processes.
 - The encryption hides which packages you search; it does not make the
   answers true. `--known-answers` searches pins whose advisory is published
@@ -74,16 +74,16 @@ of fully homomorphic encryption.
 package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
 ```
 
-1. **Encrypt() gates the query.** The planner names a search as plain
+1. **Encrypt() gates the query.** The closed component names a search as plain
    numbers; the host turns each into a ciphertext with `skytale_encrypt()`
    (`src/crypto/encryption.cpp`), which is `cc->Encrypt(publicKey, pt)`,
    one line of OpenFHE. Nothing reaches the network before that call, and
-   the planner never holds any of your keys.
+   the closed component never holds any of your keys.
 
-2. **The closed code has no network access, and cannot get any.** The
-   planner is the only closed part. You can check that three ways:
+2. **The closed code has no network access, and cannot get any.** It
+   is the only part not shipped as source. You can check that three ways:
 
-   - *It asks for none.* The planner's whole interface is a pipe
+   - *It asks for none.* The closed component's whole interface is a pipe
      (`src/planner_ipc/planner_pipe.h` lists every message in both
      directions). A search it wants made is a list of numbers. It never
      names a URL, a header or a byte of the wire.
@@ -103,42 +103,30 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
        its size and times, never its contents), `uname`, `getpid`,
        `gettid`, `prlimit64`, `arch_prctl`;
      - `exit`, `exit_group`, and `execveat` once, on the descriptor that
-       starts the planner itself.
+       starts the closed component itself.
 
      (`rseq`, `arch_prctl` and `fstat` where the architecture has them.)
      Every other call fails with `EPERM`: opening a file, creating a
      socket, starting a process or signalling another all fail. On macOS a
-     Seatbelt profile denies everything except executing the planner,
-     reading the planner file itself, the root directory's entry,
+     Seatbelt profile denies everything except executing the closed component,
+     reading the closed component's file itself, the root directory's entry,
      `/usr/lib`, `/System`, `/private/var/db/dyld`, `/dev/urandom` and
      `/dev/random`, and reading system settings (`sysctl`): no network, no
      file writes, no user files, no new processes. On both, resource limits
      also cap file writes at zero bytes and new processes at zero.
    - *You prove the confinement yourself.* `build_auditable.sh` compiles
-     the sandbox and a stand-in planner (`src/planner_ipc/sandbox_probe.c`)
+     the sandbox and a stand-in for the closed component (`src/planner_ipc/sandbox_probe.c`)
      that tries to open a TCP and a UDP socket, a local service socket,
      read a file (on macOS also through `/System/Volumes/Data`, the data
      volume's path under `/System`), write a file, fork, exec, signal its
      parent and read the environment. `src/planner_ipc/verify_sandbox.c`
-     starts it the way the host starts the real planner and fails the
+     starts it the way the host starts the real closed component and fails the
      build unless every attempt is refused while the pipe still carries
      bytes. The build then sabotages a copy of the sandbox each way it
      could fail (on Linux: no seccomp filter, sockets allowed, file opens
      allowed, the environment passed through; on macOS: a profile that
      allows everything, no `sandbox-exec`, the environment passed through)
      and stops if the self-test passes any of them.
-
-   On macOS, which keeps the planner's imports in the binary, you can also
-   list what it asks of the system and find no network call:
-
-   ```bash
-   nm -u lib/skytale-planner | grep -iE 'curl_|socket|connect|sendto|getaddrinfo'
-   # Expected: nothing
-   ```
-
-   On Linux the planner is linked statically, because the sandbox forbids
-   the file opens a shared loader makes, so there are no imports to list
-   and the sandbox is the guarantee.
 
 3. **Every transfer is in open source.** Every request Skytale makes
    leaves through `src/egress/http_egress.c`, except the updater's download
@@ -152,19 +140,15 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
    # Expected: src/egress/http_egress.c, and nothing else
    ```
 
-   The planner reaches the wire only through the host, which builds every
+   The closed component reaches the wire only through the host, which builds every
    request itself from values it pins and hands it to the egress. The
    egress checks each one against `src/egress/egress_url_policy.h`,
    `egress_header_policy.c` and `egress_pins.c`, and `ciphertext_seal.c`
    admits only your own encryptor's output as a search body. Add a
    `printf` to your copy of `http_egress.c` and every request prints. The
-   host sends three kinds of body: search ciphertext, your computation
-   keys (never the secret key), and the text of a `feedback` report. The
-   report is the one plaintext body. It is sent only when you or your
-   agent call the `feedback` tool, only to `/scanner-feedback`, and is
-   capped at `EGRESS_FEEDBACK_BODY_MAX` (`src/egress/egress_url_policy.h`); it says whatever the report says, so a report
-   that names a package sends that name. Nothing else the host sends can
-   carry a package name. Its other requests, for
+   host sends two kinds of body: search ciphertext and your computation
+   keys (never the secret key). Neither is plain text, and nothing the host
+   sends can carry a package name. Its other requests, for
    the index snapshot, the encrypted warmup, the reachability check, the
    usage readouts, the version check and the snapshot ledger's record, send
    no body.
@@ -182,7 +166,7 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
    self-test to notice each
    one, and the sandbox self-test above with its own sabotages, and
    refuses to link if any of them fails. You then run a host you
-   compiled, which starts the planner we shipped.
+   compiled, which starts the closed component we shipped.
 
    The release binary is this same script's output on both platforms,
    built with a pinned toolchain, a fixed `SOURCE_DATE_EPOCH` and
@@ -213,7 +197,7 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
    or `PUBLISHED DIFFER`. The published one names the latest release, so an
    older archive differs from it without anything being wrong, and the
    build does not fail on it. `SKYTALE_AUDIT_OFFLINE=1` skips that one
-   request. The digest covers the host. The planner is not rebuilt, so
+   request. The digest covers the host. The closed component is not rebuilt, so
    the release publishes its digest too, at
    `skytale-linux-x86_64.planner.sha384` beside the other, and the build
    compares `lib/skytale-planner` with it and prints `PLANNER MATCH` or
@@ -227,7 +211,7 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
    # Expected: connections to the Skytale server only, all from the host
    ```
 
-   The planner is a child of the host and `-f` follows it: it makes no
+   The closed component is a child of the host and `-f` follows it: it makes no
    network system call, because the sandbox would refuse it.
 
 ## What you are trusting
@@ -241,7 +225,7 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
   (below), random bytes for that file's salt and IV and for the seal key,
   HMAC-SHA384 for the ciphertext seal and the device fingerprint, and
   SHA-384 to check the warmup download and to hash your computation keys. It
-  does not decrypt the warmup: it hands the file and its key to the planner
+  does not decrypt the warmup: it hands the file and its key to the closed component
   over the pipe. `build_auditable.sh` links the static libssl and
   libcrypto shipped in `deps/lib`, built from the OpenSSL source
   `deps.lock` pins and also used by libcurl's TLS, so `ldd` (Linux) and
@@ -250,24 +234,24 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
   then the hybrid X25519MLKEM768) in every TLS handshake, whatever your
   system ships, and Skytale refuses a connection that agreed anything else:
   TLS older than 1.3 or a classical exchange (`src/egress/http_egress.c`).
-- **The planner**: it receives every `search`, `get` and `expand`
+- **The closed component**: it receives every `search`, `get` and `expand`
   call in full and in plaintext: the manifest, source file or diff you
   pass, and its file name. A file named by `dependencies_file` or
   `code_file` is opened read-only by the host (`src/host/skytale_path_arg.c`) and passed on as its
-  contents; the planner is never given the path. Finding packages means
+  contents; the closed component is never given the path. Finding packages means
   reading them out of that text. You do not have to trust it with your
   keys, your other files or the network, because the sandbox you compiled
   takes those away and its self-test checks that. Its answer is what your
   AI agent reads back as the tool's result: the host checks that the
   answer is a well-formed reply to that call and leaves its content
-  unchecked, so a planner could write anything there that your agent
+  unchecked, so a closed component could write anything there that your agent
   might act on. What
   you do trust is the sandbox itself, the operating system feature it is
-  built on, and that the planner you run is the one we released (it is
+  built on, and that the closed component you run is the one we released (it is
   covered by the release signature).
 - **The host** is the program the egress and the self-tests check. The
   egress refuses any URL, header or body it does not allow, which catches
-  bugs. The planner does not share a process with it, so it cannot read
+  bugs. The closed component does not share a process with it, so it cannot read
   the egress's seal key or your secret key.
 - **The updater**: it downloads a new release with `curl` outside the
   egress, checks its signature, runs the new binary once to check that it
@@ -305,10 +289,6 @@ headers Skytale sets, and the endpoints each may ride, is
 `Host`, `User-Agent` (`skytale`), `Accept` and `Content-Length`. The server also sees how many
 searches each run makes and when (*The count and timing of searches*
 below).
-
-The `feedback` tool is the one request that carries plaintext: the text
-you give it, sent with your API key to `/scanner-feedback` when you call
-the tool and never otherwise.
 
 `skytale --setup` prints a one-way device fingerprint, which the
 installer sends when it registers an install. It is an HMAC-SHA384 of `<machine-id>:<username>` under a
@@ -381,18 +361,18 @@ cannot tell one large project with no advisories from a small one with
 many, either from several projects searched together, or any of those from
 a scan of source code.
 
-The closed planner chooses the count and timing, within caps the host sets
+The closed component chooses the count and timing, within caps the host sets
 (`PLANNER_CALL_SEARCH_CAP` in `src/planner_ipc/planner_call.h`, 12288 searches
 per call, a search sent again after a refusal included,
 `PLANNER_CALL_REKEY_CAP` beside it for uploads of your computation keys,
 and `PLANNER_SEARCHES_IN_FLIGHT` in `src/planner_ipc/planner_pipe.h`,
-32 in flight at once), so a planner built to misbehave could vary them to signal
+32 in flight at once), so a closed component built to misbehave could vary them to signal
 the server; it cannot put a package name in a search, because it never
 encrypts anything and the server cannot read a ciphertext, and it has no
 other route out. On Linux the sandbox also lets it read file metadata
 (whether a path exists, its size and times, never its contents), so what
 it could signal is not only what you pass it. Against this you are
-trusting that the planner is the one we released.
+trusting that the closed component is the one we released.
 
 ## What the server can do to your answers
 
@@ -416,7 +396,7 @@ What Skytale already checks, on every search:
   is reported as an **error**, never as `no known advisory`, and the
   search exits 2 rather than 0.
 - Exit 1 means findings and nothing else. A search that could not be
-  completed at all (the server down, the allowance spent, the planner
+  completed at all (the server down, the allowance spent, the closed component
   gone, or `--offline`, which fetches no index and has no local database
   to fall back on) exits 2, so a CI job gating on 1 cannot read a
   broken run as a clean or an affected one.
@@ -494,8 +474,8 @@ expected clean would turn affected the day a new advisory covers it.
 What it does not do:
 
 - It checks the server and the index, and leaves Skytale's own closed
-  half unchecked: the check runs inside the planner, so what holds the
-  planner to the code we released is still the release signature and the
+  half unchecked: the check runs inside the closed component, so what holds the
+  closed component to the code we released is still the release signature and the
   sandbox.
 - The pins are fixed and the command sends only them, so its run of
   requests is a pattern the server can learn to recognise. It cannot
@@ -557,7 +537,7 @@ The client updates itself. On startup, and every six hours while it runs,
 it compares the version it has against the published one and installs a
 newer signed release in the background.
 
-An update replaces the `skytale` binary, the planner in `lib/`,
+An update replaces the `skytale` binary, the closed component in `lib/`,
 `VERSION` and the agent skill in `skills/`. Where `~/.claude/skills` or
 `~/.codex/skills` already holds that skill, its `SKILL.md` is refreshed
 too. It does not touch `src/`, `build_auditable.sh` or anything else in

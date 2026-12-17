@@ -12,7 +12,7 @@ Fail CI if a pull request adds a vulnerable dependency. Set it up with the skyta
        dependencies:
          runs-on: ubuntu-latest
          steps:
-           - uses: actions/checkout@v4
+           - uses: actions/checkout@v7
              with:
                fetch-depth: 0
            - uses: skytalelabs/skytale@v0

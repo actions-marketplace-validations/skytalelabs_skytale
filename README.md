@@ -80,6 +80,12 @@ It checks the release signature, installs to `~/.skytale`, and adds
 Skytale to Claude Code, Cursor, Codex CLI and Claude Desktop. For any other
 MCP host, see [Connecting an MCP host yourself](docs/AGENT.md#connecting-an-mcp-host-yourself).
 
+For an agent that loads skills, add the Skytale skill as well:
+
+```bash
+npx skills add skytalelabs/skytale
+```
+
 To read the installer before you run it, see
 [Read the installer first](docs/INSTALL.md#read-the-installer-first).
 
@@ -109,14 +115,14 @@ The same binary works from the command line.
 # only what a change adds
 git diff main | ~/.skytale/bin/skytale search -
 
-# the cyber security news about what you run
+# threat intelligence about what you run
 ~/.skytale/bin/skytale search news nginx openssl tailscale
 
-# a bespoke cyber news feed for your tech stack: new stories only
+# threat intelligence for your tech stack: new stories only
 ~/.skytale/bin/skytale --digest --news ~/.skytale/stack.txt
 ```
 
-Put the news feed on a timer and it comes to you:
+Put it on a timer and it comes to you:
 [examples/news](examples/news) has a stack file to fill in and a ready
 cron line, systemd timer, launchd agent and Claude Code hook.
 
@@ -147,7 +153,7 @@ jobs:
   dependencies:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: skytalelabs/skytale@v0
@@ -183,7 +189,7 @@ open-source software, rebuilt from the upstream feeds every day.
 | **Malicious packages** | Reported as malware: something to remove, not upgrade. |
 | **Vulnerable code by its fingerprint** | Vulnerable library code that was copied into your own files. |
 | **Leaked secrets and dangerous calls** | Token-like strings matched against published key formats, and risky calls such as `yaml.load` or `shell=True`. |
-| **Your own cyber news feed** | A bespoke cyber news feed for your tech stack: the exploited flaws, vendor advisories, malicious packages and breaches that name what you run, and nothing else. |
+| **Threat intelligence for your stack** | Threat intelligence for your tech stack: the exploited flaws, vendor advisories, malicious packages and breaches that name what you run, and nothing else. |
 | **Operating system packages** | What a Dockerfile installs with apt, apk or zypper; a dnf or yum install is listed as unchecked. |
 
 **Files it reads**
@@ -266,7 +272,9 @@ openssl dgst -sha384 -verify ci/release.pub \
 | [docs/SECURITY.md](docs/SECURITY.md) | What the server sees, how to verify a release, auto-update, the encryption parameters. |
 | [recipes/](recipes/README.md) | Prompts for common jobs: search, triage, upgrade PRs, CI on other platforms. |
 | [skills/skytale/SKILL.md](skills/skytale/SKILL.md) | The skill an agent loads to run Skytale. |
-| [LICENSE](LICENSE) | Business Source License 1.1. |
+| [LICENSE](LICENSE) | Business Source License 1.1, which covers the source. |
+| [LICENSE-BINARY](LICENSE-BINARY) | The terms of the closed component a release ships as an executable. |
+| [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) | The licences of the four libraries a release links. |
 
 <br>
 
@@ -310,7 +318,8 @@ openssl dgst -sha384 -verify ci/release.pub \
 Business Source License 1.1 ([LICENSE](LICENSE)): read, build, modify and
 run it, in production too. The one reserved use is offering it to others
 as a hosted scanning service. Each version becomes Apache 2.0 four years
-after it is published. The closed planner and the third-party
-libraries a release ships come under their own licences.
+after it is published. The closed component comes under its own terms
+([LICENSE-BINARY](LICENSE-BINARY)), and the third-party libraries a
+release links under theirs ([THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)).
 
 Security issues: support@skytalelabs.com

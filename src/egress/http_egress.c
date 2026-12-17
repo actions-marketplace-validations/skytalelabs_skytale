@@ -67,21 +67,11 @@ void egress_pin_second_index(const char *index) {
     egress_policy_pin_second_index(&egress_pins()->policy, index);
 }
 
-/* The one plaintext body kind goes only to the feedback path, size-bounded. */
-static int feedback_ok(const EgressPins *pins, const EgressRequest *req) {
-    /* One byte longer than the route, so a longer path cannot truncate to it. */
-    char path[sizeof(EGRESS_FEEDBACK_PATH) + 1];
-    egress_url_path(&pins->policy, req->url, path, sizeof(path));
-    return strcmp(path, EGRESS_FEEDBACK_PATH) == 0 && req->body_len <= EGRESS_FEEDBACK_BODY_MAX;
-}
-
 /* A body is admitted on its registration, never on what it looks like. */
-static EgressAdmit admit_body(const EgressPins *pins, const EgressRequest *req) {
+static EgressAdmit admit_body(const EgressRequest *req) {
     if (!req->body) return EGRESS_ADMIT_OK;
     if (req->body_kind == EGRESS_BODY_NONE)
         return EGRESS_ADMIT_UNDECLARED_BODY;
-    if (req->body_kind == EGRESS_BODY_FEEDBACK)
-        return feedback_ok(pins, req) ? EGRESS_ADMIT_OK : EGRESS_ADMIT_STRAY_FEEDBACK;
     if (req->body_kind == EGRESS_BODY_SEALED) {
         /* A query body must be the encryptor's unmodified output, at the
          * fixed ciphertext length. */
@@ -101,7 +91,7 @@ EgressAdmit egress_admit_pins(const EgressPins *pins, const EgressRequest *req) 
     const EgressPathRule *rule = egress_url_rule(&pins->policy, req->url);
     if (!rule) return EGRESS_ADMIT_BAD_URL;
     if (!(rule->route & pins->policy.routes)) return EGRESS_ADMIT_ROUTE_WITHHELD;
-    EgressAdmit body = admit_body(pins, req);
+    EgressAdmit body = admit_body(req);
     if (body != EGRESS_ADMIT_OK) return body;
     return egress_admit_headers(pins, req);
 }
@@ -117,7 +107,6 @@ const char *egress_admit_reason(EgressAdmit a) {
     case EGRESS_ADMIT_UNSEALED_BODY:   return "body is not the local encryptor's output";
     case EGRESS_ADMIT_UNSEALED_PUBLIC: return "PUBLIC body is not the sealed key upload";
     case EGRESS_ADMIT_WRONG_LENGTH:    return "sealed body is not the ciphertext length";
-    case EGRESS_ADMIT_STRAY_FEEDBACK:  return "feedback body off its route or over its cap";
     case EGRESS_ADMIT_BAD_URL:         return "URL is not an allowed endpoint";
     case EGRESS_ADMIT_ROUTE_WITHHELD:  return "endpoint is not one this run's mode may use";
     case EGRESS_ADMIT_BAD_HEADER:      return "header name not on the allowlist";

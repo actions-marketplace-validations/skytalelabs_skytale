@@ -1,4 +1,4 @@
-# A cyber news feed for your tech stack, on a timer
+# Threat intelligence for your tech stack, on a timer
 
 Set this up once and the news comes to you: only the stories about what
 you run, only the ones you have not seen. Your stack is encrypted on your

@@ -77,15 +77,6 @@ static EgressRequest base_request(void) {
     return r;
 }
 
-/* FEEDBACK is held to its one route: query text cannot ride it to /hop. */
-static void refuse_stray_feedback(int *failures) {
-    EgressRequest fb = base_request();
-    fb.body = (const uint8_t *)QUERY; fb.body_len = strlen(QUERY);
-    fb.body_kind = EGRESS_BODY_FEEDBACK;
-    check(failures, egress_admit(&fb) == EGRESS_ADMIT_STRAY_FEEDBACK,
-          "a FEEDBACK body off the feedback route is refused");
-}
-
 static void refuse_bodies(int *failures, uint8_t *ct, size_t ctlen) {
     /* Nothing sealed yet: a ciphertext-shaped body is still refused. */
     EgressRequest r = base_request();
@@ -588,7 +579,6 @@ int main(void) {
     for (size_t i = 0; i < sizeof(ct); i++) ct[i] = (uint8_t)i;
 
     refuse_bodies(&failures, ct, sizeof(ct));
-    refuse_stray_feedback(&failures);
     refuse_url_channel(&failures);
     refuse_header_channel(&failures);
     refuse_endpoint_channel(&failures);

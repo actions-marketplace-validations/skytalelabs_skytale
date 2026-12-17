@@ -13,7 +13,6 @@
 #include "backoff_delay.h"
 #include "client_identity.h"
 #include "egress_policy_env.h"
-#include "feedback_tool.h"
 #include "search_service.h"
 #include "search_transport.h"
 #include "http_egress.h"
@@ -52,7 +51,6 @@ typedef struct SkytaleHost {
     FILE *out;                  /* the original stdout, before any library init */
     FILE *err;                  /* the original stderr */
     UsageToolDeps usage;        /* the allowance readout over this host's transport */
-    FeedbackToolDeps feedback;  /* the feedback post over this host's transport */
     char host_tools[SKYTALE_HOST_TOOLS_CAP];  /* the host's own tools/list entries */
     SnapshotState snapshot;
     /* Whether this session's snapshot has a verified public record; decided once, after load. */

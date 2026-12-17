@@ -82,7 +82,7 @@ ServerProbe skytale_host_probe_up(void *ctx);
  * warmup loaded. */
 const int64_t *skytale_host_check_selector(const SkytaleHost *h);
 
-/* The router's host-tool binding: get_usage and feedback, answered over
+/* The router's host-tool binding: get_usage and news, answered over
  * this host's transport. */
 int skytale_host_tool_claims(JsonStr name);
 void skytale_host_tool(void *ctx, JsonRpcReq *req, Strbuf *out);

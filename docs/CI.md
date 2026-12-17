@@ -24,7 +24,7 @@ runs on.
 
 ## CI: gate every pull request
 
-On GitHub Actions, Gitea Actions and Forgejo Actions, one step does it:
+The action is on the GitHub Marketplace as [Skytale Dependency Search](https://github.com/marketplace/actions/skytale-dependency-search). On GitHub Actions, Gitea Actions and Forgejo Actions, one step does it:
 
 ```yaml
 on:
@@ -35,7 +35,7 @@ jobs:
   dependencies:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: skytalelabs/skytale@v0
@@ -201,7 +201,7 @@ jobs:
   search:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: skytalelabs/skytale@v0
         with:
           api-key: ${{ secrets.SKYTALE_API_KEY }}

@@ -1,5 +1,5 @@
 [Unit]
-Description=A cyber news feed for your tech stack (Skytale)
+Description=Threat intelligence for your tech stack (Skytale)
 
 [Service]
 Type=oneshot

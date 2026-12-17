@@ -20,7 +20,6 @@
 #include "install_uuid.h"
 #include "key_serialization.h"
 #include "slow_transfer.h"
-#include "feedback_tool.h"
 #include "news_host_tool.h"
 #include "usage_tool.h"
 #include "xalloc.h"
@@ -161,35 +160,8 @@ static int usage_fetch(void *ctx, CurlBuf *resp) {
     return get_retried(h, url, resp, 10);
 }
 
-#define FEEDBACK_URL_CAP 600
-#define FEEDBACK_TIMEOUT_S 10
-#define HTTP_STATUS_CLASS 100
-
-/* The one plaintext body this host sends, declared as such so egress holds
- * it to the feedback route and its cap. */
-static int feedback_post(void *ctx, const uint8_t *body, size_t len, CurlBuf *resp) {
-    SkytaleHost *h = ctx;
-    char url[FEEDBACK_URL_CAP];
-    feedback_tool_route_url(url, sizeof(url), h->identity.server_url);
-    HdrSet hdrs;
-    hdr_reset(&hdrs);
-    hdr_addf(&hdrs, "Content-Type: application/json");
-    search_auth_headers(&hdrs, h->identity.api_key);
-    EgressRequest req = {0};
-    req.url = url;
-    req.headers = hdrs.ptr;
-    req.body = body;
-    req.body_len = len;
-    req.body_kind = EGRESS_BODY_FEEDBACK;
-    req.timeout_s = FEEDBACK_TIMEOUT_S;
-    CURLcode res = h->perform(&req, resp);
-    if (res != CURLE_OK)
-        (void)snprintf(h->last_error, sizeof(h->last_error), "%s", egress_strerror(res));
-    return res == CURLE_OK && resp->http_code / HTTP_STATUS_CLASS == 2 ? 0 : -1;
-}
-
 int skytale_host_tool_claims(JsonStr name) {
-    return usage_tool_claims(name) || feedback_tool_claims(name) || news_host_tool_claims(name);
+    return usage_tool_claims(name) || news_host_tool_claims(name);
 }
 
 static int news_forward(void *ctx, const char *line, size_t len, Strbuf *out, char *err,
@@ -215,7 +187,6 @@ static void host_news_tool(SkytaleHost *h, JsonRpcReq *req, Strbuf *out) {
 void skytale_host_tool(void *ctx, JsonRpcReq *req, Strbuf *out) {
     SkytaleHost *h = ctx;
     if (news_host_tool_claims(req->param_name)) host_news_tool(h, req, out);
-    else if (feedback_tool_claims(req->param_name)) handle_feedback_tool(req, out, &h->feedback);
     else handle_usage_tool(req, out, &h->usage);
 }
 
@@ -546,10 +517,7 @@ int skytale_host_init(SkytaleHost *h, const EgressPolicyEnv *policy) {
         .load_ctx = &h->link};
     h->usage = (UsageToolDeps){.fetch = usage_fetch, .ctx = h, .out = h->out, .err = h->err,
                                .last_error = h->last_error};
-    h->feedback = (FeedbackToolDeps){.post = feedback_post, .ctx = h,
-                                     .client_version = SKYTALE_VERSION, .last_error = h->last_error};
-    (void)snprintf(h->host_tools, sizeof(h->host_tools), "%s%s%s", usage_tool_list_entries(),
-                   feedback_tool_list_entries(),
+    (void)snprintf(h->host_tools, sizeof(h->host_tools), "%s%s", usage_tool_list_entries(),
                    h->second_index ? news_host_tool_list_entry() : "");
     h->multi = egress_multi_open(SEARCH_SERVICE_SLOTS);
     SearchServiceDeps deps = searches_deps(h);

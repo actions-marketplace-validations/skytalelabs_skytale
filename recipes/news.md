@@ -1,4 +1,4 @@
-Set up a cyber news feed for this tech stack, on a timer. Use the skytale MCP server and its command line.
+Set up threat intelligence for this tech stack, on a timer. Use the skytale MCP server and its command line.
 
 1. Work out the stack from the repository, not from memory: the direct dependencies in each manifest or lockfile, the base images and installed packages in every Dockerfile, the images in compose and Kubernetes files, the providers and services in Terraform or other infrastructure code, the CI system, and the languages and runtimes. Ask the user what else they run that the repository does not show: their cloud, VPN, identity provider, laptops' operating system.
 

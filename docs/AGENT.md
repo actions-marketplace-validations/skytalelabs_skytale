@@ -42,8 +42,6 @@ session and it is there. Ask in plain words and the agent picks the tool:
   calls `news` with those names.
 - "How much credit is left?" It calls `get_usage`.
 - "Which snapshot did that search run against?" It calls `info`.
-- "That finding is wrong, report it." It calls `feedback`, which it sends
-  only when you say so.
 
 More things to ask, each one search:
 
@@ -88,12 +86,11 @@ The other tools:
 |---|---|---|
 | `get` | The `handle` of an advisory a finding returned, and a `part`: `full`, `lead` or `section:<n>`. | The advisory's text. |
 | `expand` | A `handle` and an `edge`: `advisory`, `cwe` or `fix_commit`. | Its ids and aliases, its weakness classes, or the commits that fixed it. |
-| `news` | `names`: products, packages or CVE ids, one a line or comma separated. | A bespoke cyber news feed for that stack: the news of the last 30 days that mentions them, newest first. |
+| `news` | `names`: products, packages or CVE ids, one a line or comma separated. | Threat intelligence for that stack: the news of the last 30 days that mentions them, newest first. |
 | `get_usage` | Nothing. | The plan, the share of credit used and when it resets. |
 | `info` | Nothing. | How the search is kept private, and which snapshot of the advisory data it ran against. |
 | `health` | Nothing. | Whether the service answers, and how fast. |
 | `connect` | Nothing. | The state of the encrypted session; the first search sets it up without being asked. |
-| `feedback` | Your report of a wrong finding. | Sent as plain text, and only when you say so. |
 
 A handle opens only in the session that issued it, so `get` and `expand`
 follow the search that returned the finding.

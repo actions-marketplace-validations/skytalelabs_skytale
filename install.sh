@@ -265,9 +265,15 @@ claude_desktop_present() {
 # A host that reads skills gets a copy in its skills directory; the MCP
 # entry alone leaves the agent to work the tool out from its descriptions.
 SKILL_NAME=skytale
+# The folder ClawHub installs the same skill into, pinned to a release and
+# recorded in its lockfile: leave that copy alone as the one skill.
+CLAWHUB_SKILL_NAME=skytale-labs
 install_skill() {
     local from_dir="$1" skills_dir="$2"
     [ -f "$from_dir/SKILL.md" ] || return 0
+    if [ -f "$skills_dir/$CLAWHUB_SKILL_NAME/SKILL.md" ]; then
+        return 0
+    fi
     # The skill's earlier name: left in place it would load beside this one.
     rm -rf "$skills_dir/skytale-scanner"
     mkdir -p "$skills_dir/$SKILL_NAME"

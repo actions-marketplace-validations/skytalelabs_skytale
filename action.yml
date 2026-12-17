@@ -73,7 +73,7 @@ runs:
     # and the save below names it by the version it then holds.
     - name: Restore Skytale and its keys
       id: restore
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: ${{ steps.cache.outputs.home }}
         key: ${{ steps.cache.outputs.prefix }}${{ github.run_id }}
@@ -110,7 +110,7 @@ runs:
     # held this version: then its binary and keys are the ones just used.
     - name: Save Skytale and its keys
       if: ${{ always() && steps.install.outcome == 'success' && steps.restore.outputs.cache-matched-key != format('{0}{1}', steps.cache.outputs.prefix, steps.install.outputs.version) }}
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v6
       with:
         path: ${{ steps.cache.outputs.home }}
         key: ${{ steps.cache.outputs.prefix }}${{ steps.install.outputs.version }}

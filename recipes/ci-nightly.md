@@ -10,7 +10,7 @@ Search every manifest in this repository once a night, so an advisory published 
        estate:
          runs-on: ubuntu-latest
          steps:
-           - uses: actions/checkout@v4
+           - uses: actions/checkout@v7
            - uses: skytalelabs/skytale@v0
              with:
                api-key: ${{ secrets.SKYTALE_API_KEY }}

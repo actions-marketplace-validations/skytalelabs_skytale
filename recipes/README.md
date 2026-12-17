@@ -27,4 +27,4 @@ file or diff leaves it in plaintext.
 | Which advisory snapshot did this search run against | `snapshot.md` |
 | Which of these findings are being exploited in the wild | `exploitation.md` |
 | Scan this diff for leaked secrets before I push | `secrets.md` |
-| Set up a cyber news feed for our tech stack, on a timer | `news.md` |
+| Set up threat intelligence for our tech stack, on a timer | `news.md` |
