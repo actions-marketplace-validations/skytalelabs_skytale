@@ -101,6 +101,8 @@ itself does not accept.
 
 - `fail-on`: `any` (the default), `high`, `critical`, `exploited` (known
   exploited, or exploitation reported active) or `never`.
+- `fail-on-unfixed: false` fails only on advisories that have a fixed
+  release; one with no fix yet is still reported but does not fail.
 - `scope: all` searches every manifest in the repository instead of the
   change, for a nightly run on `schedule`.
 - `base`: the commit the change is judged against. The default is the

@@ -137,10 +137,12 @@ const pinVersion = (p) => p.version ?? `${p.version_range.from} to ${p.version_r
 export function findings(report, file) {
   return (report.pins || []).filter((p) => p.status === "affected").map((p) => {
     const advisories = p.advisories || [];
-    const severity = advisories.map((a) => a.severity || "").sort((a, b) => rank(b) - rank(a))[0] || "";
+    const top = (list) => list.map((a) => a.severity || "").sort((a, b) => rank(b) - rank(a))[0] || "";
+    const fixable = advisories.filter((a) => a.fixed_in);
     return {
       file: p.file || file, line: p.line || 0, ecosystem: p.ecosystem, name: p.name,
-      version: pinVersion(p), severity, exploited: advisories.some(exploited),
+      version: pinVersion(p), severity: top(advisories), exploited: advisories.some(exploited),
+      fixable: fixable.length > 0, fixedSeverity: top(fixable), fixedExploited: fixable.some(exploited),
       advisories: advisories.map((a) => a.id), more: p.more_advisories || 0,
       fixed: (p.upgrade && p.upgrade.fixed) || "", via: p.via || [],
     };
@@ -253,11 +255,14 @@ export function writeFindingsFile(path, note) {
   else rmSync(path, { force: true });
 }
 
-/** 1 when a finding meets fail-on, 2 when a pin could not be checked, else 0. */
-export function exitStatus(out, failOn) {
+/** 1 when a finding meets fail-on, 2 when a pin could not be checked, else 0.
+ * Without failUnfixed, only advisories with a fixed release can meet fail-on. */
+export function exitStatus(out, failOn, failUnfixed = true) {
   if (failOn === "never") return 0;
-  const fails = (f) => failOn === "any" || (failOn === "exploited" ? f.exploited
-    : rank(f.severity) >= rank(failOn));
+  const fails = failUnfixed
+    ? (f) => failOn === "any" || (failOn === "exploited" ? f.exploited : rank(f.severity) >= rank(failOn))
+    : (f) => f.fixable && (failOn === "any" || (failOn === "exploited" ? f.fixedExploited
+      : rank(f.fixedSeverity) >= rank(failOn)));
   if (out.findings.some(fails)) return 1;
   return out.errors ? 2 : 0;
 }
@@ -265,7 +270,7 @@ export function exitStatus(out, failOn) {
 /** Everything one run reports. The exit status follows the pin findings alone
  * (fail-on); scan rows are advisory. */
 export function report(out, scan, scope, failOn, env) {
-  const status = exitStatus(out, failOn);
+  const status = exitStatus(out, failOn, env.SKYTALE_ACTION_FAIL_ON_UNFIXED !== "false");
   for (const f of out.findings) console.log(annotation(f));
   for (const row of scan.rows) console.log(command(scanComment(row)));
   const text = summary(out, scan, scope);

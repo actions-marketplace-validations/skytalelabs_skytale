@@ -46,9 +46,9 @@ The full method is on the [benchmark page](https://skytalelabs.com/scanner-bench
 
 <br>
 
-## 📰 Security news for your tech stack
+## 📰 Threat intelligence for your tech stack
 
-Name what you run and Skytale searches the cyber security news for the stories relevant to it: exploited flaws, vendor advisories, malicious packages and breaches. Nothing else.
+Name what you run and Skytale searches its Threat Intelligence index, which holds the cyber security news, for the stories relevant to it: exploited flaws, vendor advisories, malicious packages and breaches. Nothing else.
 
 ```bash
 ~/.skytale/bin/skytale search news nginx openssl tailscale

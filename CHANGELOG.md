@@ -1,11 +1,14 @@
 # Changelog
 
+## 0.0.17
+
+- New: GitHub Action option to ignore findings with no fix yet.
+
 ## 0.0.16
 
 - New: Sign up from the terminal with --signup, with no website visit.
 - New: Agents can sign you up with the signup and signup_code tools.
 - New: The installer asks for your email and mails a sign-up link.
-- Changed: Signing up sends your email and a code as plain text.
 
 ## 0.0.15
 

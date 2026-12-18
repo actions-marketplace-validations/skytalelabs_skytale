@@ -30,6 +30,11 @@ inputs:
       critical), critical, exploited (known exploited, or exploitation
       reported active), or never.
     default: any
+  fail-on-unfixed:
+    description: >-
+      false to fail only on advisories that have a fixed release; the others
+      are still reported. Default: true.
+    default: 'true'
   findings-file:
     description: >-
       A path in the checkout to write the findings to as Markdown, for a
@@ -100,6 +105,7 @@ runs:
         SKYTALE_ACTION_SCOPE: ${{ inputs.scope }}
         SKYTALE_ACTION_BASE: ${{ inputs.base }}
         SKYTALE_ACTION_FAIL_ON: ${{ inputs.fail-on }}
+        SKYTALE_ACTION_FAIL_ON_UNFIXED: ${{ inputs.fail-on-unfixed }}
         SKYTALE_ACTION_FINDINGS_FILE: ${{ inputs.findings-file }}
       run: node "$GITHUB_ACTION_PATH/ci/search.mjs"
     # The key file is wrapped under the id in data/device_id, an HMAC of the
