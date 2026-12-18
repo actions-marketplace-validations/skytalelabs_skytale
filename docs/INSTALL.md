@@ -5,17 +5,23 @@ needs `curl` and `openssl`, and does not run as root.
 
 ## Install
 
-**1. Get a free key** at https://skytalelabs.com/.
-
-**2. Run the installer.**
+**1. Run the installer.**
 
 ```bash
-curl -fsSL https://skytalelabs.com/install.sh | bash -s -- --key YOUR_KEY
+curl -fsSL https://skytalelabs.com/install.sh | bash
 ```
 
 It checks the release signature, installs to `~/.skytale`, and adds
 Skytale to Claude Code, Cursor, Codex CLI and Claude Desktop. For any other
 MCP host, see [Connecting an MCP host yourself](AGENT.md#connecting-an-mcp-host-yourself).
+
+**2. Enter your email** when it asks, then open the link we email you:
+that puts this install's key on your account. If you skipped the question,
+add your email any time:
+
+```bash
+curl -fsSL https://skytalelabs.com/install.sh | bash -s -- --email you@company.com
+```
 
 **3. Start a new agent session.** Skytale is now one of its tools.
 
@@ -29,7 +35,7 @@ Download the script, read it, then run the copy you read:
 ```bash
 curl -fsSL https://skytalelabs.com/install.sh -o install.sh
 less install.sh
-bash install.sh --key YOUR_KEY
+bash install.sh
 ```
 
 ## Check it works

@@ -57,6 +57,11 @@ static inline int egress_base_shape_ok(const char *base) {
     return 0;
 }
 
+/* The two paths a SIGNUP body may go to, and its size limit. */
+#define EGRESS_SIGNUP_REQUEST_PATH "/request-link"
+#define EGRESS_SIGNUP_VERIFY_PATH "/verify"
+#define EGRESS_SIGNUP_BODY_MAX 512
+
 /* Which query a path may carry: the pinned install uuid, or none. */
 typedef enum {
     EGRESS_Q_UUID,
@@ -79,6 +84,8 @@ static const EgressPathRule EGRESS_ALLOWED_PATHS[] = {
     {"/snapshot", EGRESS_Q_NONE, EGRESS_RESPONSE_CAP_SMALL, EGRESS_ROUTE_SNAPSHOT},
     {"/warmup", EGRESS_Q_NONE, EGRESS_RESPONSE_CAP_WARMUP, EGRESS_ROUTE_WARMUP},
     {"/up", EGRESS_Q_NONE, EGRESS_RESPONSE_CAP_SMALL, EGRESS_ROUTE_UP},
+    {EGRESS_SIGNUP_REQUEST_PATH, EGRESS_Q_NONE, EGRESS_RESPONSE_CAP_SMALL, EGRESS_ROUTE_SIGNUP},
+    {EGRESS_SIGNUP_VERIFY_PATH, EGRESS_Q_NONE, EGRESS_RESPONSE_CAP_SMALL, EGRESS_ROUTE_SIGNUP},
     {"/v1/usage", EGRESS_Q_NONE, EGRESS_RESPONSE_CAP_SMALL, EGRESS_ROUTE_USAGE},
     {NULL, EGRESS_Q_UUID, EGRESS_RESPONSE_CAP_SMALL, EGRESS_ROUTE_SEARCH},
 };

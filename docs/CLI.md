@@ -124,6 +124,12 @@ the search could not complete, so a script can tell them apart:
 
     ~/.skytale/bin/skytale search package-lock.json || echo "review needed"
 
+**Getting a key from the command line.** Your email address is sent to Skytale,
+which mails a 6-digit code to it; the code saves a key to `~/.skytale/config`.
+
+    ~/.skytale/bin/skytale --signup you@example.com
+    ~/.skytale/bin/skytale --signup-code 123456
+
 **Checking the install.**
 
     ~/.skytale/bin/skytale --usage           # the plan, the credit used, when it resets
@@ -271,6 +277,8 @@ The install.
 | Flag | What it does |
 |---|---|
 | `--usage` | Print the plan, the share of credit used and when it resets. |
+| `--signup <email>` | Send this address to Skytale, which mails a 6-digit code to it. Nothing else is sent. |
+| `--signup-code <code>` | Finish `--signup`: the code redeems an API key, saved to `~/.skytale/config`. An address that already has an account gets one more key; its others keep working. |
 | `--known-answers` | Search pins whose advisory is published. Exits 1 on a wrong answer, 2 when one could not be checked. |
 | `--compat` | Print whether this release fits the service. Exits 0 or 1. |
 | `--verify` | Verify the upload of the computation keys. |

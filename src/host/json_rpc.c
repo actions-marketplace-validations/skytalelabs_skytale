@@ -65,6 +65,7 @@ JsonStr *json_string_param(JsonRpcReq *req, JsonStr key) {
         {"format", offsetof(JsonRpcReq, param_format)},
         {"code", offsetof(JsonRpcReq, param_code)},
         {"code_file", offsetof(JsonRpcReq, param_code_file)},
+        {"email", offsetof(JsonRpcReq, param_email)},
     };
     for (size_t i = 0; i < sizeof(ROWS) / sizeof(ROWS[0]); i++)
         if (json_str_eq(key, ROWS[i].name)) return (JsonStr *)((char *)req + ROWS[i].off);

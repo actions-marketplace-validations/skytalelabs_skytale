@@ -313,6 +313,8 @@ mutation_caught "seal admits any key upload" ciphertext_seal.c \
     's/    return seal_state_matches_public(process_seal(), buf, len);/    (void)buf; (void)len; return 1;/'
 mutation_caught "seal check bypassed" http_egress.c \
     's/if (!seal_matches(req->body, req->body_len))/if (0 \&\& !seal_matches(req->body, req->body_len))/'
+mutation_caught "sign-up body admitted off its routes" http_egress.c \
+    's/return signup_ok(pins, req) ? EGRESS_ADMIT_OK : EGRESS_ADMIT_STRAY_SIGNUP;/return EGRESS_ADMIT_OK;/'
 mutation_caught "URL check bypassed" http_egress.c \
     's/= egress_url_rule(&pins->policy, req->url);/= \&EGRESS_ALLOWED_PATHS[0];/'
 mutation_caught "route grant bypassed" http_egress.c \

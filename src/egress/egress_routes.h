@@ -13,9 +13,11 @@ typedef enum {
     EGRESS_ROUTE_USAGE = 1 << 5,      /* the account's allowance */
     EGRESS_ROUTE_RELEASE = 1 << 7,    /* the newest release's version */
     EGRESS_ROUTE_LEDGER = 1 << 8,     /* the published record of an index */
+    EGRESS_ROUTE_SIGNUP = 1 << 9,     /* the address the user signs up with, and its code */
     EGRESS_ROUTES_ALL = EGRESS_ROUTE_SEARCH | EGRESS_ROUTE_KEYS | EGRESS_ROUTE_SNAPSHOT |
                         EGRESS_ROUTE_WARMUP | EGRESS_ROUTE_UP | EGRESS_ROUTE_USAGE |
-                        EGRESS_ROUTE_RELEASE | EGRESS_ROUTE_LEDGER
+                        EGRESS_ROUTE_RELEASE | EGRESS_ROUTE_LEDGER |
+                        EGRESS_ROUTE_SIGNUP
 } EgressRoute;
 
 #endif

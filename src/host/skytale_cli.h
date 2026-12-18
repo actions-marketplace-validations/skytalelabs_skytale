@@ -24,6 +24,8 @@ typedef struct {
     const char *verify_release;
     int compat;                  /* --compat */
     int usage;                   /* --usage: print the account's allowance */
+    const char *signup;          /* --signup <email>: mail a sign-up code */
+    const char *signup_code;     /* --signup-code <code>: redeem it for a key */
     /* `search <file|->`: the verb, and the one file it names without a flag.
      * The planner reads which corpus that file is (search_mcp.h). */
     int search;
@@ -81,6 +83,8 @@ typedef enum {
     SKYTALE_MODE_COMPAT,
     SKYTALE_MODE_VERIFY,
     SKYTALE_MODE_USAGE,
+    SKYTALE_MODE_SIGNUP,
+    SKYTALE_MODE_SIGNUP_CODE,
     SKYTALE_MODE_CHECK_SEARCH,
     SKYTALE_MODE_AUDIT,
     SKYTALE_MODE_KNOWN_ANSWERS,

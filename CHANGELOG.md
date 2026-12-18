@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.16
+
+- New: Sign up from the terminal with --signup, with no website visit.
+- New: Agents can sign you up with the signup and signup_code tools.
+- New: The installer asks for your email and mails a sign-up link.
+- Changed: Signing up sends your email and a code as plain text.
+
 ## 0.0.15
 
 - Fixed: a thorough search of a large file now sends every fingerprint.

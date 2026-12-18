@@ -20,3 +20,12 @@ int mkdir_private_tree(const char *path) {
     }
     return mkdir_private(dir);
 }
+
+int write_private_file(const char *path, const void *bytes, size_t len) {
+    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, SKYTALE_PRIVATE_FILE_MODE);
+    if (fd < 0) return -1;
+    int ok = fchmod(fd, SKYTALE_PRIVATE_FILE_MODE) == 0;
+    ok &= write(fd, bytes, len) == (ssize_t)len;
+    ok &= close(fd) == 0;
+    return ok - 1;
+}

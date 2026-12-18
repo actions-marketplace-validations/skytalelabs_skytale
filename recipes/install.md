@@ -1,12 +1,17 @@
 Install Skytale on this machine and wire it into this agent.
 
-1. Searching needs a key. Ask the user to sign up at https://skytalelabs.com/ with their email and open the link they are mailed: their account page shows the key, on the Free plan and with no card.
+1. Install (needs curl and openssl; macOS arm64 or Linux x86_64; not as root):
 
-2. Install with that key (needs curl and openssl; macOS arm64 or Linux x86_64; not as root):
-
-     curl -fsSL https://skytalelabs.com/install.sh | bash -s -- --key THEIR_KEY
+     curl -fsSL https://skytalelabs.com/install.sh | bash
 
    It downloads the signed release, verifies the signature against the key in ci/release.pub, installs to ~/.skytale, adds the skytale MCP server to Claude Code and to Cursor, Codex CLI and Claude Desktop where found, and installs the skytale skill.
+
+2. Searching needs a key, on the Free plan and with no card. Ask the user for their email, and tell them that signing up accepts https://skytalelabs.com/terms.html and https://skytalelabs.com/privacy.html. Then:
+
+     ~/.skytale/bin/skytale --signup THEIR_EMAIL       # mails them a 6-digit code
+     ~/.skytale/bin/skytale --signup-code THE_CODE     # ask them for it; saves the key
+
+   If they already have a key, install with `--key THEIR_KEY` instead.
 
 3. Verify:
 

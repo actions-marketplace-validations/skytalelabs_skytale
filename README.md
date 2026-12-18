@@ -68,12 +68,10 @@ Install Skytale, then ask. See [recipes.md](recipes/README.md) for more.
 
 ## 🚀 Install
 
-**1. Get a free key** at https://skytalelabs.com/.
-
-**2. Run the installer.**
+Run the installer. It asks for your email, and the link we email you turns this install's key on.
 
 ```bash
-curl -fsSL https://skytalelabs.com/install.sh | bash -s -- --key YOUR_KEY
+curl -fsSL https://skytalelabs.com/install.sh | bash
 ```
 
 It checks the release signature, installs to `~/.skytale`, and adds

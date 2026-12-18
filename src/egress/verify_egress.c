@@ -77,6 +77,15 @@ static EgressRequest base_request(void) {
     return r;
 }
 
+/* SIGNUP is held to its two routes: query text cannot ride it to /hop. */
+static void refuse_stray_signup(int *failures) {
+    EgressRequest su = base_request();
+    su.body = (const uint8_t *)QUERY; su.body_len = strlen(QUERY);
+    su.body_kind = EGRESS_BODY_SIGNUP;
+    check(failures, egress_admit(&su) == EGRESS_ADMIT_STRAY_SIGNUP,
+          "a SIGNUP body off the sign-up routes is refused");
+}
+
 static void refuse_bodies(int *failures, uint8_t *ct, size_t ctlen) {
     /* Nothing sealed yet: a ciphertext-shaped body is still refused. */
     EgressRequest r = base_request();
@@ -579,6 +588,7 @@ int main(void) {
     for (size_t i = 0; i < sizeof(ct); i++) ct[i] = (uint8_t)i;
 
     refuse_bodies(&failures, ct, sizeof(ct));
+    refuse_stray_signup(&failures);
     refuse_url_channel(&failures);
     refuse_header_channel(&failures);
     refuse_endpoint_channel(&failures);

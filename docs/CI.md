@@ -112,7 +112,10 @@ itself does not accept.
   in the cache is bound to your API key: it opens on any runner that holds
   the secret and on none that does not. A rotated key starts a fresh home.
 - Outputs `affected`, `exploited` and `scan-findings` give the counts to
-  later steps.
+  later steps, and `status` the verdict: `0` when nothing met `fail-on`,
+  `1` when a finding did, `2` when a pin could not be checked, empty when
+  the search did not finish. Gate on `status` with `continue-on-error` on
+  the step, so a run that never finished still fails your check.
 - `findings-file`: a path in the checkout to write the findings to as
   Markdown, addressed to a coding agent. The file is removed when a run
   finds nothing.

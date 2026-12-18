@@ -5,10 +5,10 @@ The [command line guide](CLI.md) covers the command line and the
 
 ## Install
 
-With a key from https://skytalelabs.com/, one line installs it:
+One line installs it, and asks for your email:
 
 ```bash
-curl -fsSL https://skytalelabs.com/install.sh | bash -s -- --key YOUR_KEY
+curl -fsSL https://skytalelabs.com/install.sh | bash
 ```
 
 Or hand the job to your agent, which can read what it is installing
@@ -16,7 +16,7 @@ before it runs anything. Paste this:
 
 ```text
 Download https://skytalelabs.com/install.sh and read it. Tell me what
-it does, then run it with --key YOUR_KEY and check the install works.
+it does, then run it and check the install works.
 ```
 
 Either way the installer checks the release signature before unpacking
@@ -114,7 +114,7 @@ each host it finds:
 | Claude Desktop | `claude_desktop_config.json` in the app's config folder |
 
 For any other host, or to add the entry by hand, install with
-`bash install.sh --key YOUR_KEY --cli-only` and point the host at the
+`bash install.sh --cli-only` and point the host at the
 binary. Use the full path in place of `~`:
 
 ```json

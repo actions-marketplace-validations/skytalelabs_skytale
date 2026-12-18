@@ -265,6 +265,7 @@ export function exitStatus(out, failOn) {
 /** Everything one run reports. The exit status follows the pin findings alone
  * (fail-on); scan rows are advisory. */
 export function report(out, scan, scope, failOn, env) {
+  const status = exitStatus(out, failOn);
   for (const f of out.findings) console.log(annotation(f));
   for (const row of scan.rows) console.log(command(scanComment(row)));
   const text = summary(out, scan, scope);
@@ -273,11 +274,11 @@ export function report(out, scan, scope, failOn, env) {
   if (env.GITHUB_OUTPUT) {
     appendFileSync(env.GITHUB_OUTPUT, `affected=${out.findings.length}\n` +
       `exploited=${out.findings.filter((f) => f.exploited).length}\n` +
-      `scan_findings=${scan.rows.length}\n`);
+      `scan_findings=${scan.rows.length}\nstatus=${status}\n`);
   }
   if (env.SKYTALE_ACTION_FINDINGS_FILE) writeFindingsFile(env.SKYTALE_ACTION_FINDINGS_FILE, agentNote(out, scan, scope));
   if (out.errors) console.log(`::warning::${out.errors} pin(s) could not be checked.`);
-  return exitStatus(out, failOn);
+  return status;
 }
 
 async function main(env) {

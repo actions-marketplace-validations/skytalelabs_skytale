@@ -98,6 +98,8 @@ static const FlagSpec FLAGS[] = {
     {"--verify", NULL, FLAG_SET, OFF(verify), 0, NULL, "verify the key upload"},
     {"--compat", NULL, FLAG_SET, OFF(compat), 0, NULL, "print the client/server verdict, exit 0/1"},
     {"--usage", NULL, FLAG_SET, OFF(usage), 0, NULL, "print this account's allowance"},
+    {"--signup", NULL, FLAG_STR, OFF(signup), 0, "<email>", "get an API key: mails a 6-digit code to this address"},
+    {"--signup-code", NULL, FLAG_STR, OFF(signup_code), 0, "<code>", "finish --signup with the code; saves the key"},
 };
 
 #define FLAG_N (sizeof(FLAGS) / sizeof(FLAGS[0]))
@@ -284,6 +286,8 @@ static const ModeSpec MODES[] = {
     {SKYTALE_MODE_COMPAT,       OFF(compat),             0},
     {SKYTALE_MODE_VERIFY,       OFF(verify),             0},
     {SKYTALE_MODE_USAGE,        OFF(usage),              0},
+    {SKYTALE_MODE_SIGNUP,       OFF(signup),             1},
+    {SKYTALE_MODE_SIGNUP_CODE,  OFF(signup_code),        1},
     {SKYTALE_MODE_CHECK_SEARCH,    OFF(check_search),          0},
     /* One mode; the planner decides from the arguments what is searched. */
     {SKYTALE_MODE_AUDIT,        OFF(search),             0},

@@ -8,7 +8,7 @@
 #include <string.h>
 
 /* The value rule each header name is held to. */
-typedef enum { V_FIXED_CT, V_BEARER, V_KEYS_HASH, V_VERSION,
+typedef enum { V_FIXED_CT, V_JSON_CT, V_BEARER, V_KEYS_HASH, V_VERSION,
                V_SNAP_ID, V_RANGE,
                V_INDEX, V_RULE_COUNT } ValRule;
 
@@ -18,6 +18,8 @@ typedef struct { const char *name; ValRule rule; const char *endpoints; } Header
  * whole-token match. */
 static const HeaderRule HEADER_RULES[] = {
     {"Content-Type",      V_FIXED_CT,  " /hop /cache "},
+    /* A sign-up is JSON and carries no key: it is how one is got. */
+    {"Content-Type",      V_JSON_CT,   " " EGRESS_SIGNUP_REQUEST_PATH " " EGRESS_SIGNUP_VERIFY_PATH " "},
     {"Authorization",     V_BEARER,    " /hop /cache /snapshot /warmup /up "
                                        "/v1/usage "},
     {"X-Keys-Hash",       V_KEYS_HASH, " /hop "},
@@ -41,6 +43,7 @@ const char *const EGRESS_ALLOWED_HEADERS[] = {
 static const char *const CONTENT_TYPES[] = {
     "application/octet-stream", "application/msgpack", NULL,
 };
+static const char *const JSON_CONTENT_TYPE[] = {"application/json", NULL};
 
 /* A resume offset only: "bytes=<digits>-" with at most 12 digits, capped at
  * the size the server published once known, so the number cannot carry
@@ -90,6 +93,7 @@ typedef struct {
 
 static const ValueRule VALUE_RULES[] = {
     [V_FIXED_CT]  = {.set = CONTENT_TYPES},
+    [V_JSON_CT]   = {.set = JSON_CONTENT_TYPE},
     [V_BEARER]    = {.pin = pin_bearer},
     /* The hash egress computed from the key upload it sent. */
     [V_KEYS_HASH] = {.pin = pin_keys_hash},

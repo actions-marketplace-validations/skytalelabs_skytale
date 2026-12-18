@@ -473,6 +473,44 @@ offer_star() {
     say "Find it useful? Star it: https://github.com/skytalelabs/skytale"
 }
 
+# Mails a sign-up link to --email; opening it puts this install's key on the
+# account, so the key searches with no copy and paste.
+request_sign_up() {
+    case "$SKYTALE_EMAIL" in
+        *[\"\\[:space:]]*|*@*@*|@*) say "Not an email address: $SKYTALE_EMAIL"; return 0 ;;
+        ?*@?*.?*) ;;
+        *) say "Not an email address: $SKYTALE_EMAIL"; return 0 ;;
+    esac
+    local body out code resp
+    body="{\"email\":\"$SKYTALE_EMAIL\",\"purpose\":\"signup\",\"api_key\":\"$SKYTALE_API_KEY\"}"
+    out="$(curl -s --connect-timeout 5 --max-time 15 -w '\n%{http_code}' \
+        -X POST -H 'Content-Type: application/json' -d "$body" "$SERVER_URL/request-link" 2>/dev/null || true)"
+    code="${out##*$'\n'}"
+    resp="${out%$'\n'*}"
+    case "$code:$resp" in
+        200:*waitlisted*) say "You are on the waitlist. We will email $SKYTALE_EMAIL as soon as a place opens." ;;
+        200:*) say "Check $SKYTALE_EMAIL and open the link we sent to start searching."
+               say "Link expired or never arrived? Run this command again."
+               say "Signing up accepts https://skytalelabs.com/terms.html and https://skytalelabs.com/privacy.html" ;;
+        409:*) say "This install is already signed up." ;;
+        *) say "Sign-up failed (HTTP ${code:-none}): $(printf '%s' "$resp" | sed -n 's/.*"error"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')" ;;
+    esac
+}
+
+# A key registered here has no account, and searching needs one. A fresh key
+# asks for the address on a terminal (Enter skips); --email skips the question.
+sign_up_step() {
+    if [ -z "$SKYTALE_EMAIL" ] && [ "$NEEDS_REGISTER" -eq 1 ] && [ "$IS_TTY" -eq 1 ] && [ -r /dev/tty ]; then
+        printf '%s%sEmail to start searching (Enter to skip):%s ' "$GUTTER" "$C_DIM" "$R"
+        read -r SKYTALE_EMAIL </dev/tty || SKYTALE_EMAIL=""
+    fi
+    if [ -n "$SKYTALE_EMAIL" ]; then
+        request_sign_up
+    elif [ "$NEEDS_REGISTER" -eq 1 ]; then
+        say "Sign up to start searching: re-run with --email you@company.com"
+    fi
+}
+
 # --- Flags ---
 CONFIGURE_MCP=1         # wire Claude Code + Cursor + Codex + Desktop MCP by default; --cli-only turns it off
 CONFIGURE_CLAUDE_CODE=1 # default-on: the one host we wire without requiring a probe hit
@@ -483,6 +521,7 @@ CONFIGURE_DESKTOP=auto  # same contract as CONFIGURE_CURSOR: --desktop/--no-desk
 CURSOR_PINNED=""        # which flag decided the host, if any -- the interactive
 DESKTOP_PINNED=""       # prompt refuses to change a flag-pinned host
 SELECT_HOSTS_ONLY=0     # internal seam, handled after the whole flag list is parsed
+SKYTALE_EMAIL=""        # --email: sign up with this address (request_sign_up)
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -493,6 +532,7 @@ Skytale installer - encrypted dependency search.
 Usage:
   bash install.sh                  # install; searching then needs the email sign-up
   bash install.sh --key API_KEY    # install with a key you already have
+  bash install.sh --email ADDRESS  # install and sign up; open the emailed link to start searching
   bash install.sh --cursor         # also configure Cursor
   bash install.sh --no-desktop     # skip Claude Desktop
   bash install.sh --cli-only       # install the CLI only, no MCP config
@@ -568,6 +608,20 @@ USAGE
             offer_star
             exit 0
             ;;
+        --sign-up-step)
+            # Internal seam: the end-of-install sign-up for a key just registered, and exit.
+            SKYTALE_API_KEY="${2:?--sign-up-step needs a key}"
+            NEEDS_REGISTER=1
+            sign_up_step
+            exit 0
+            ;;
+        --request-sign-up)
+            # Internal seam: mail the sign-up link for an address and key alone, and exit.
+            SKYTALE_EMAIL="${2:?--request-sign-up needs an address}"
+            SKYTALE_API_KEY="${3:?--request-sign-up needs a key}"
+            request_sign_up
+            exit 0
+            ;;
         --cli-only|--no-mcp)
             CONFIGURE_MCP=0
             shift
@@ -590,6 +644,15 @@ USAGE
         --no-desktop)
             CONFIGURE_DESKTOP=0
             DESKTOP_PINNED=--no-desktop
+            shift
+            ;;
+        --email)
+            shift
+            SKYTALE_EMAIL="${1:-}"
+            if [ -z "$SKYTALE_EMAIL" ]; then
+                echo "Error: --email needs an address" >&2
+                exit 1
+            fi
             shift
             ;;
         --key)
@@ -1126,10 +1189,7 @@ fi
 # really runs out of instead of guessing ~/.skytale from a fetched script.
 say "Uninstall any time: $(tilde "$SKYTALE_BIN") --uninstall"
 
-# A key registered here has no account, and searching needs one.
-if [ "$NEEDS_REGISTER" -eq 1 ]; then
-    say "Sign up with your email to start searching: https://skytalelabs.com/#signup"
-fi
+sign_up_step
 
 offer_star
 

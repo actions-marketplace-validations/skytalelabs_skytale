@@ -20,6 +20,7 @@
 #include "install_uuid.h"
 #include "key_serialization.h"
 #include "slow_transfer.h"
+#include "signup_tool.h"
 #include "news_host_tool.h"
 #include "usage_tool.h"
 #include "xalloc.h"
@@ -160,8 +161,32 @@ static int usage_fetch(void *ctx, CurlBuf *resp) {
     return get_retried(h, url, resp, 10);
 }
 
+#define SIGNUP_URL_CAP 600
+#define SIGNUP_TIMEOUT_S 10
+
+/* A sign-up carries no key, since it is how one is got. */
+static int signup_post(void *ctx, const char *path, const uint8_t *body, size_t len, CurlBuf *resp) {
+    SkytaleHost *h = ctx;
+    char url[SIGNUP_URL_CAP];
+    (void)snprintf(url, sizeof(url), "%s%s", h->identity.server_url, path);
+    HdrSet hdrs;
+    hdr_reset(&hdrs);
+    hdr_addf(&hdrs, "Content-Type: application/json");
+    EgressRequest req = {0};
+    req.url = url;
+    req.headers = hdrs.ptr;
+    req.body = body;
+    req.body_len = len;
+    req.body_kind = EGRESS_BODY_SIGNUP;
+    req.timeout_s = SIGNUP_TIMEOUT_S;
+    CURLcode res = h->perform(&req, resp);
+    if (res != CURLE_OK)
+        (void)snprintf(h->last_error, sizeof(h->last_error), "%s", egress_strerror(res));
+    return res == CURLE_OK ? 0 : -1;
+}
+
 int skytale_host_tool_claims(JsonStr name) {
-    return usage_tool_claims(name) || news_host_tool_claims(name);
+    return usage_tool_claims(name) || signup_tool_claims(name) || news_host_tool_claims(name);
 }
 
 static int news_forward(void *ctx, const char *line, size_t len, Strbuf *out, char *err,
@@ -187,6 +212,7 @@ static void host_news_tool(SkytaleHost *h, JsonRpcReq *req, Strbuf *out) {
 void skytale_host_tool(void *ctx, JsonRpcReq *req, Strbuf *out) {
     SkytaleHost *h = ctx;
     if (news_host_tool_claims(req->param_name)) host_news_tool(h, req, out);
+    else if (signup_tool_claims(req->param_name)) handle_signup_tool(req, out, &h->signup);
     else handle_usage_tool(req, out, &h->usage);
 }
 
@@ -517,7 +543,9 @@ int skytale_host_init(SkytaleHost *h, const EgressPolicyEnv *policy) {
         .load_ctx = &h->link};
     h->usage = (UsageToolDeps){.fetch = usage_fetch, .ctx = h, .out = h->out, .err = h->err,
                                .last_error = h->last_error};
-    (void)snprintf(h->host_tools, sizeof(h->host_tools), "%s%s", usage_tool_list_entries(),
+    h->signup = (SignupDeps){.post = signup_post, .ctx = h, .home = h->home, .last_error = h->last_error};
+    (void)snprintf(h->host_tools, sizeof(h->host_tools), "%s%s%s", usage_tool_list_entries(),
+                   signup_tool_list_entries(),
                    h->second_index ? news_host_tool_list_entry() : "");
     h->multi = egress_multi_open(SEARCH_SERVICE_SLOTS);
     SearchServiceDeps deps = searches_deps(h);

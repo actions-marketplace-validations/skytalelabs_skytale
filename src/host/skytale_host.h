@@ -14,6 +14,7 @@
 #include "client_identity.h"
 #include "egress_policy_env.h"
 #include "search_service.h"
+#include "signup_tool.h"
 #include "search_transport.h"
 #include "http_egress.h"
 #include "install_uuid.h"
@@ -51,6 +52,8 @@ typedef struct SkytaleHost {
     FILE *out;                  /* the original stdout, before any library init */
     FILE *err;                  /* the original stderr */
     UsageToolDeps usage;        /* the allowance readout over this host's transport */
+    SignupDeps signup;          /* the sign-up posts over this host's transport */
+    const char *home;           /* the resolved Skytale home: config and pending sign-up */
     char host_tools[SKYTALE_HOST_TOOLS_CAP];  /* the host's own tools/list entries */
     SnapshotState snapshot;
     /* Whether this session's snapshot has a verified public record; decided once, after load. */

@@ -45,7 +45,7 @@ its own release, and run it only if the check passes:
 ```bash
 tag=$(curl -fsSL https://api.github.com/repos/skytalelabs/skytale/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
 curl -fsSLo skytale-install.sh "https://raw.githubusercontent.com/skytalelabs/skytale/$tag/install.sh"
-echo "89e0957f151b6ff2acd1281089df8c6fa39a6f509ee05b7bbaae6e17aeba2de9  skytale-install.sh" \
+echo "d3da961c39babca29b52a5618250d74dd89cd32b8fcbad9f5d83abaaa65a8133  skytale-install.sh" \
   | sha256sum -c - && bash skytale-install.sh
 ```
 

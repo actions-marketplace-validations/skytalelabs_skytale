@@ -50,6 +50,11 @@ outputs:
   exploited:
     description: The number of affected pins with a known-exploited advisory.
     value: ${{ steps.search.outputs.exploited }}
+  status:
+    description: >-
+      The verdict: 0 when nothing met fail-on, 1 when a finding did, 2 when a
+      pin could not be checked. Empty when the search did not finish.
+    value: ${{ steps.search.outputs.status }}
   scan-findings:
     description: >-
       The number of source-scan findings on the change's own lines

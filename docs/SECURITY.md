@@ -24,8 +24,8 @@ or from that `bin/` directory.
   (*The count and timing of searches* below).
 - Every request Skytale makes, apart from downloading a signed
   update, is in one file you compile yourself, and that file refuses any
-  body the local encryptor did not produce. Nothing Skytale sends is plain
-  text.
+  body the local encryptor did not produce, except the email address and
+  code of a sign-up you start, which go as plain text to two endpoints.
 - The closed component runs in a sandbox you compile and test: no
   network, no files, no new processes.
 - The encryption hides which packages you search; it does not make the
@@ -146,9 +146,14 @@ package@version -> [ OpenFHE Encrypt() ] -> ciphertext -> network
    `egress_header_policy.c` and `egress_pins.c`, and `ciphertext_seal.c`
    admits only your own encryptor's output as a search body. Add a
    `printf` to your copy of `http_egress.c` and every request prints. The
-   host sends two kinds of body: search ciphertext and your computation
-   keys (never the secret key). Neither is plain text, and nothing the host
-   sends can carry a package name. Its other requests, for
+   host sends three kinds of body: search ciphertext, your computation
+   keys (never the secret key), and a sign-up. The sign-up is the one
+   plaintext body. It is sent only by `--signup`, `--signup-code` or the
+   `signup` and `signup_code` tools, only to `/request-link` and `/verify`,
+   with no API key, and is capped at `EGRESS_SIGNUP_BODY_MAX`; it carries
+   your email address, the code you were mailed and the token the server
+   answered with, and nothing else. Nothing the host sends can carry a
+   package name. Its other requests, for
    the index snapshot, the encrypted warmup, the reachability check, the
    usage readouts, the version check and the snapshot ledger's record, send
    no body.
@@ -289,6 +294,14 @@ headers Skytale sets, and the endpoints each may ride, is
 `Host`, `User-Agent` (`skytale`), `Accept` and `Content-Length`. The server also sees how many
 searches each run makes and when (*The count and timing of searches*
 below).
+
+A sign-up is the one request that carries plaintext: your email address,
+sent without a key to `/request-link` when you run `--signup` or call the
+`signup` tool. Skytale mails a 6-digit code to it and answers with a random
+token, kept in `~/.skytale/signup` (readable by you only). `--signup-code`
+or the `signup_code` tool sends the address, the token and the code to
+`/verify`, saves the API key it gets back in `~/.skytale/config`, and
+deletes `~/.skytale/signup`.
 
 `skytale --setup` prints a one-way device fingerprint, which the
 installer sends when it registers an install. It is an HMAC-SHA384 of `<machine-id>:<username>` under a

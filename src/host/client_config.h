@@ -18,4 +18,8 @@ void client_config_load(const char *skytale_home, ClientConfig *out);
  * the file's api_key=, which beats "". */
 const char *client_config_api_key(const ClientConfig *cfg, const char *env_key);
 
+/* Writes `api_key` as the config's api_key=, keeping its other lines; the
+ * file is replaced whole and readable by its owner only. 0 on success. */
+int client_config_save_api_key(const char *skytale_home, const char *api_key);
+
 #endif /* SKYTALE_CLIENT_CONFIG_H */

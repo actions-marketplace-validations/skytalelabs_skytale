@@ -26,7 +26,7 @@ Fail CI if a pull request adds a vulnerable dependency. Set it up with the skyta
 
 4. Dependabot pull requests read their own secrets: add SKYTALE_API_KEY again under Settings, Secrets and variables, Dependabot. A pull request from a fork gets no secrets and fails with "No api-key given"; docs/CI.md has the if: line that skips the job for forks.
 
-5. Source-scan findings (dangerous calls, affected imports, copied vulnerable library code) are advisory: they are commented but never fail the step. The outputs affected, exploited and scan-findings carry the counts to later steps.
+5. Source-scan findings (dangerous calls, affected imports, copied vulnerable library code) are advisory: they are commented but never fail the step. The outputs affected, exploited and scan-findings carry the counts to later steps, and status the verdict (0 clean, 1 a finding met fail-on, 2 a pin unchecked, empty when the search did not finish).
 
 6. Pin the action to a commit when you want the install logic frozen in code you have read; @v0 follows the newest release of this major version.
 

@@ -47,11 +47,13 @@ typedef struct {
 
 /* Declared by the caller and checked here. SEALED must be a registered
  * query ciphertext (ciphertext_seal.h). PUBLIC must be the registered
- * computation-key upload. No body kind is plaintext. */
+ * computation-key upload. SIGNUP is the one plaintext body: the address and
+ * code the user signs up with, sent only to the two sign-up paths and size-capped. */
 typedef enum {
     EGRESS_BODY_NONE = 0,
     EGRESS_BODY_SEALED,
     EGRESS_BODY_PUBLIC,
+    EGRESS_BODY_SIGNUP,
 } EgressBodyKind;
 
 /* The longest header line sent; longer is refused. */
@@ -87,6 +89,7 @@ typedef enum {
     EGRESS_ADMIT_UNSEALED_BODY,     /* SEALED body the encryptor never made */
     EGRESS_ADMIT_UNSEALED_PUBLIC,   /* PUBLIC body not the registered key upload */
     EGRESS_ADMIT_WRONG_LENGTH,      /* SEALED body not the ciphertext size */
+    EGRESS_ADMIT_STRAY_SIGNUP,      /* SIGNUP body off its routes or over its cap */
     EGRESS_ADMIT_BAD_URL,           /* URL off the endpoint allowlist */
     EGRESS_ADMIT_ROUTE_WITHHELD,    /* an allowed endpoint this run was not granted */
     EGRESS_ADMIT_BAD_HEADER,        /* header name not on the allowlist */

@@ -41,13 +41,13 @@ _Static_assert(SKYTALE_PRODUCT == PRODUCT, "build with -DSKYTALE_PRODUCT=CLIENT_
 
 /* Config and data dir into the process identity, with SKYTALE_HOST_SERVER_URL. */
 static void load_settings(const char *home, const char *env_api_key, ClientConfig *cfg,
-                          SkytaleHost *h) {
+                          SkytaleHost *h, int signing_up) {
     char data_dir[sizeof h->identity.data_dir];
     (void)snprintf(data_dir, sizeof(data_dir), "%s/data", home);
     client_config_load(home, cfg);
     client_identity_set_paths(&h->identity, data_dir, SKYTALE_HOST_SERVER_URL,
                               client_config_api_key(cfg, env_api_key));
-    if (!h->identity.api_key[0])
+    if (!h->identity.api_key[0] && !signing_up)
         (void)fprintf(stderr, "skytale: warning: no API key in SKYTALE_API_KEY or %s, "
                         "server requests will fail\n", client_config_path(CLIENT_PRODUCT_SKYTALE));
 }
@@ -216,10 +216,15 @@ static int run_home_mode(SkytaleHost *h, SkytaleMode mode, const char *home, con
 
 /* The modes whose run ends once the egress is up: each makes its own
  * request and needs no planner. */
-static int run_egress_mode(SkytaleHost *h, SkytaleMode mode) {
+static int run_egress_mode(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode mode) {
     if (mode == SKYTALE_MODE_REFRESH_KEYS) return skytale_run_refresh_keys(h);
     egress_global_init();
-    return usage_cli(&h->usage);
+    if (mode == SKYTALE_MODE_USAGE) return usage_cli(&h->usage);
+    char msg[SIGNUP_MSG_CAP];
+    int rc = mode == SKYTALE_MODE_SIGNUP ? signup_request(&h->signup, cli->signup, msg, sizeof(msg))
+                                         : signup_redeem(&h->signup, cli->signup_code, msg, sizeof(msg));
+    (void)fprintf(rc == 0 ? h->out : h->err, "%s\n", msg);
+    return rc == 0 ? 0 : 1;
 }
 
 
@@ -243,7 +248,9 @@ static int run_host(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode mode, con
     char home[512], exe_dir[512] = {0};
     client_resolve_skytale_home(env->skytale_home, env->home, product, home, sizeof(home));
     ClientConfig cfg;
-    load_settings(home, env->api_key, &cfg, h);
+    int signing_up = mode == SKYTALE_MODE_SIGNUP || mode == SKYTALE_MODE_SIGNUP_CODE;
+    load_settings(home, env->api_key, &cfg, h, signing_up);
+    h->home = home;
     choose_index(h, cli, mode);
     h->offline = cli->offline;
     h->routes = skytale_host_mode_routes(mode);
@@ -258,7 +265,7 @@ static int run_host(SkytaleHost *h, const SkytaleCli *cli, SkytaleMode mode, con
     if (skytale_host_init(h, &policy) != 0) return 1;
     int rc;
     if (ends_at == SKYTALE_STAGE_EGRESS) {
-        rc = run_egress_mode(h, mode);
+        rc = run_egress_mode(h, cli, mode);
     } else {
         client_resolve_exe_dir(exe_dir, sizeof(exe_dir));
         const SkytaleUpdateProc up = {{product, h->identity.key_dir, exe_dir, argv, envp, h->err},
