@@ -435,6 +435,11 @@ consistent.
    are `unreachable` unless the user asks for them. A `malware` finding
    gets a removal PR, not an upgrade PR.
 3. For each selected pin, on a fresh branch from the default branch:
+   - The package manager is outside Skytale's encryption: it asks the
+     public registry for the new version in the clear, and installing can
+     run the package's lifecycle scripts. Say so to the user before the
+     first bump, and skip scripts where the ecosystem allows it
+     (`npm install --ignore-scripts`, `pnpm install --ignore-scripts`).
    - Bump with the package manager, so the lockfile is re-resolved rather
      than hand-edited: `npm install <name>@<fixed>` (or an `overrides`
      entry for an indirect pin, then `npm install`), `pip-compile` or

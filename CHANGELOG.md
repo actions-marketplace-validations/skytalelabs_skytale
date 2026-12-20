@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.19
+
+- New: add Skytale from Claude Code plugins, Gemini CLI, Cursor or VS Code.
+- Fixed: PyPI pre-release and development versions are now compared in the right order.
+
 ## 0.0.18
 
 - Changed: Maintenance and reliability fixes.

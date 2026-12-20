@@ -1,0 +1,11 @@
+{
+  "name": "skytale",
+  "owner": {"name": "Skytale Labs", "url": "https://skytalelabs.com/?c=cc"},
+  "plugins": [
+    {
+      "name": "skytale",
+      "source": "./",
+      "description": "Searches lockfiles, SBOMs and source for known vulnerabilities, and the security news about your stack. Every search is FHE-encrypted locally."
+    }
+  ]
+}

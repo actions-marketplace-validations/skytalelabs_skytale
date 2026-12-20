@@ -88,6 +88,17 @@ For an agent that loads skills, add the Skytale skill as well:
 npx skills add skytalelabs/skytale
 ```
 
+Or add it from your agent. Skytale installs itself the first time it starts, and your agent can sign you up for a free key:
+
+<a href="https://cursor.com/en/install-mcp?name=skytale&amp;config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInNreXRhbGUiXX0="><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add Skytale to Cursor" height="32"></a>
+<a href="https://insiders.vscode.dev/redirect/mcp/install?name=skytale&amp;config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22skytale%22%5D%7D"><img src="https://img.shields.io/badge/VS_Code-Install_Skytale-0098FF?style=flat-square&amp;logo=visualstudiocode&amp;logoColor=white" alt="Install Skytale in VS Code" height="32"></a>
+
+| Agent | Command |
+|---|---|
+| Claude Code plugin (the MCP server and the skill) | `/plugin marketplace add skytalelabs/skytale`, then `/plugin install skytale@skytale` |
+| Gemini CLI | `gemini extensions install https://github.com/skytalelabs/skytale` |
+| Any MCP host | `npx -y skytale` as a stdio server |
+
 To read the installer before you run it, see
 [Read the installer first](docs/INSTALL.md#read-the-installer-first).
 

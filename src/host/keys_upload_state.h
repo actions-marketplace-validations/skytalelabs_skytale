@@ -176,8 +176,8 @@ static inline void keys_upload_quota_text(char *out, size_t cap, uint64_t resets
                                        KEYS_UPLOAD_S_PER_MIN));
 }
 
-/* The stored marker: "<at> <failures>[ <wait_s>]", or "" for no marker. An
- * accepted upload is not stored; a refusal with no wait is stored as a failure. */
+/* The stored marker, or "" for no marker: two fields "<at> <failures>" is a
+ * cooling, three a refusal, whose wait is the schedule's when none was named. */
 static inline int keys_upload_encode(const KeysUpload *s, char out[KEYS_UPLOAD_MARKER_CAP]) {
     out[0] = '\0';
     switch (s->kind) {
@@ -188,8 +188,8 @@ static inline int keys_upload_encode(const KeysUpload *s, char out[KEYS_UPLOAD_M
         if (s->in.refused.wait_s > 0)
             return snprintf(out, KEYS_UPLOAD_MARKER_CAP, "%" PRIu64 " %u %ld",
                             s->in.refused.at, s->in.refused.failures, s->in.refused.wait_s);
-        return snprintf(out, KEYS_UPLOAD_MARKER_CAP, "%" PRIu64 " %u", s->in.refused.at,
-                        s->in.refused.failures);
+        return snprintf(out, KEYS_UPLOAD_MARKER_CAP, "%" PRIu64 " %u %ld", s->in.refused.at,
+                        s->in.refused.failures, keys_upload_cooldown_s(s->in.refused.failures));
     case KEYS_UPLOAD_OPEN:
     case KEYS_UPLOAD_SENT: break;
     }
