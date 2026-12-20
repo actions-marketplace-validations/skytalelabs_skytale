@@ -66,6 +66,16 @@ export function bindHome(home, apiKey) {
   writeFileSync(join(dir, "device_id"), deviceIdFor(apiKey) + "\n", { mode: 0o600 });
 }
 
+/** A reply line. A line that is not json is the scanner's own error message, so
+ * the call fails with it rather than with a parse error that hides it. */
+export function parseReply(line) {
+  try {
+    return JSON.parse(line);
+  } catch {
+    throw new Error(line.trim());
+  }
+}
+
 /** The search tool over Skytale's MCP server on stdin and stdout. */
 export class Client {
   constructor(bin) {
@@ -92,7 +102,8 @@ export class Client {
     for (;;) {
       const { value, done } = await this.lines.next();
       if (done) throw new Error("Skytale exited before it answered");
-      const msg = JSON.parse(value);
+      if (!value.trim()) continue;
+      const msg = parseReply(value);
       if (msg.id !== id) continue;
       if (msg.error) throw new Error(`Skytale refused the call: ${msg.error.message}`);
       return msg.result;
@@ -289,7 +300,7 @@ export function report(out, scan, scope, failOn, env) {
 async function main(env) {
   if (!env.SKYTALE_API_KEY) {
     throw new Error("No api-key given. Pass your Skytale API key from a secret: api-key: ${{ secrets.SKYTALE_API_KEY }}"
-      + ". Sign up with your email at https://skytalelabs.com/ for a key, or copy the api_key= line of ~/.skytale/config from a machine that has one.");
+      + ". Sign up with Google, GitHub or your email at https://beta.skytalelabs.com/ for a key, or copy the api_key= line of ~/.skytale/config from a machine that has one.");
   }
   const failOn = env.SKYTALE_ACTION_FAIL_ON || "any";
   if (!FAIL_ON.includes(failOn)) throw new Error(`fail-on must be one of ${FAIL_ON.join(", ")}`);

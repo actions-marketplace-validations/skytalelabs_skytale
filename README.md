@@ -1,7 +1,9 @@
 ![Skytale. Live vulnerability search for AI. Find and fix security issues as soon as they appear. We scan your code without seeing it.](images/hero.svg)
 
 <p align="center">
-<a href="https://skytalelabs.com/#install"><img src="images/button-try.svg" alt="Try Skytale Free" height="44"></a>
+<a href="https://beta.skytalelabs.com/#install"><img src="images/button-try.svg" alt="Try Skytale Free" height="44"></a>
+<a href="https://api.skytalelabs.com/oauth/github/start?c=github&amp;site=https%3A%2F%2Fbeta.skytalelabs.com"><img src="images/button-github.svg" alt="Sign up with GitHub" height="44"></a>
+<br><sub>Sign up with GitHub opens a free Skytale account with your GitHub email, after GitHub asks you to approve it.</sub>
 </p>
 
 <p align="center">
@@ -21,6 +23,8 @@
 <a href="#-licence"><img src="https://img.shields.io/badge/licence-BSL_1.1-blue" alt="Licence: BSL 1.1"></a>
 <a href="https://glama.ai/mcp/servers/skytalelabs/skytale"><img src="https://glama.ai/mcp/servers/skytalelabs/skytale/badges/score.svg" alt="Skytale MCP server on Glama"></a>
 </p>
+
+Every search is encrypted on your machine with fully homomorphic encryption (FHE), so the server never learns which packages or versions your project uses.
 
 ## Your current vulnerability scanner won't cut it
 

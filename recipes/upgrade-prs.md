@@ -12,6 +12,6 @@ Open upgrade pull requests for everything vulnerable in this project, one per pa
 
 4. Before writing the body, call expand with the finding's handle and edge fix_commit, so the PR names the commits that closed the advisory.
 
-5. Title: Bump name from version to fixed. Body: the advisory ids and aliases with the one-line summary; the severity and strongest exploitation signal; where it comes in (declared at file:line, or pulled in by the via path); how many advisories the upgrade clears and how many it leaves open; the re-search's affected and unchecked counts; and that every search was encrypted on this machine.
+5. Title: Bump name from version to fixed. Body: the advisory ids and aliases with the one-line summary; the severity and strongest exploitation signal; where it comes in (declared at file:line, or pulled in by the via path); how many advisories the upgrade clears and how many it leaves open; the re-search's affected and unchecked counts; and, as its last line, Found by [Skytale](https://skytalelabs.com), encrypted dependency search.
 
 6. Do not open a PR for a pin the search reported as error; list it as unchecked.

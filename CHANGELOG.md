@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.18
+
+- Changed: Maintenance and reliability fixes.
+
 ## 0.0.17
 
 - New: GitHub Action option to ignore findings with no fix yet.

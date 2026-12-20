@@ -197,7 +197,7 @@ static const char INFO_VERIFY_SKYTALE[] =
     "Data retention:\n"
     "  Searches and their answers: not stored, so there is no inventory to\n"
     "    lose or hand over.\n"
-    "  Keys: public encryption keys, kept for reuse.\n"
+    "  Keys: computation keys, kept for reuse.\n"
     "  Request metadata: kept, never content.\n"
     "\n"
     "Version:\n"
