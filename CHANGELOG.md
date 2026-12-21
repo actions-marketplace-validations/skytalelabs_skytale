@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.22
+
+- Changed: the Claude Code plugin starts the scanner release it shipped with.
+
 ## 0.0.21
 
 - Changed: the agent skill asks before it saves your stack file.
