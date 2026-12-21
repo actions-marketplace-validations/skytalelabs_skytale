@@ -334,4 +334,6 @@ after it is published. The closed component comes under its own terms
 ([LICENSE-BINARY](LICENSE-BINARY)), and the third-party libraries a
 release links under theirs ([THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)).
 
-Security issues: support@skytalelabs.com
+Support and security issues: support@skytalelabs.com
+
+[Privacy policy](https://skytalelabs.com/privacy.html) · [Terms](https://skytalelabs.com/terms.html)

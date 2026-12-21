@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.21
+
+- Changed: the agent skill asks before it saves your stack file.
+
 ## 0.0.20
 
 - New: add Skytale from Kiro.

@@ -7,6 +7,7 @@
 #include <string.h>
 
 #define USAGE_ROUTE "/v1/usage"
+#define USAGE_TOOL_MSG_BUF 400
 
 static void describe_failure(const CurlBuf *resp, const char *last_error,
                              char *msg, size_t msg_len) {
@@ -40,7 +41,7 @@ int usage_tool_claims(JsonStr name) {
 void handle_usage_tool(JsonRpcReq *req, Strbuf *out, const UsageToolDeps *deps) {
     CurlBuf resp;
     if (deps->fetch(deps->ctx, &resp) != 0 || !resp.data) {
-        char msg[400];
+        char msg[USAGE_TOOL_MSG_BUF];
         describe_failure(&resp, deps->last_error, msg, sizeof(msg));
         mcp_text_result(out, req->id, msg, strlen(msg));
         free(resp.data);   /* a refused read hands back its body */
@@ -53,7 +54,7 @@ void handle_usage_tool(JsonRpcReq *req, Strbuf *out, const UsageToolDeps *deps) 
 int usage_cli(const UsageToolDeps *deps) {
     CurlBuf resp;
     if (deps->fetch(deps->ctx, &resp) != 0 || !resp.data) {
-        char msg[400];
+        char msg[USAGE_TOOL_MSG_BUF];
         describe_failure(&resp, deps->last_error, msg, sizeof(msg));
         fprintf(deps->err, "%s\n", msg);
         free(resp.data);
