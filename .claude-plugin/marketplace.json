@@ -1,5 +1,6 @@
 {
   "name": "skytale",
+  "description": "Skytale's encrypted vulnerability scanner and security news, for Claude Code.",
   "owner": {"name": "Skytale Labs", "url": "https://skytalelabs.com/?c=cc"},
   "plugins": [
     {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.20
+
+- New: add Skytale from Kiro.
+- Changed: the agent skill installs the scanner from npm or PyPI.
+
 ## 0.0.19
 
 - New: add Skytale from Claude Code plugins, Gemini CLI, Cursor or VS Code.

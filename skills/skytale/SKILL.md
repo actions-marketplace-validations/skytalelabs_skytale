@@ -4,6 +4,16 @@ description: "Vulnerability scanner for a project's dependencies that never lets
 metadata:
   openclaw:
     homepage: https://skytalelabs.com
+    os: [darwin, linux]
+    install:
+      - package: skytale
+        bins: [skytale]
+        label: Install skytale with npm
+        kind: node
+      - package: skytale
+        bins: [skytale]
+        label: Install skytale with uv
+        kind: uv
 ---
 
 # Skytale
@@ -49,31 +59,29 @@ releases are at https://github.com/skytalelabs/skytale.
 
 ## Installing
 
-If the `skytale` tools are missing, ask the user before installing: it
-downloads and installs a binary. Take the installer from a release tag of
-the public repository, github.com/skytalelabs/skytale, check it against
-the SHA-256 digest below, which this skill carries for the installer of
-its own release, and run it only if the check passes:
+If the `skytale` tools are missing, ask the user before installing. Install
+the published package with the ecosystem's package manager:
 
 ```bash
-tag=$(curl -fsSL https://api.github.com/repos/skytalelabs/skytale/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
-curl -fsSLo skytale-install.sh "https://raw.githubusercontent.com/skytalelabs/skytale/$tag/install.sh"
-echo "d3da961c39babca29b52a5618250d74dd89cd32b8fcbad9f5d83abaaa65a8133  skytale-install.sh" \
-  | sha256sum -c - && bash skytale-install.sh
+npm install -g skytale        # or: uv tool install skytale, or: pipx install skytale
+skytale --version             # first run installs the signed release into ~/.skytale
 ```
 
-The installer runs only if the check passes. On macOS use
-`shasum -a 256 -c -` in place of `sha256sum -c -`. If the check fails,
-do not run the file another way: tell the user the installer does not
-match this skill's release, and update the skill first.
+The package is a small launcher. On its first run it installs the release
+it names into `~/.skytale`, after checking the release's SHA-384 digest and
+its signature against the Skytale release key; a mismatch installs nothing.
+Each release's `build_auditable.sh` rebuilds the binary from the published
+source at github.com/skytalelabs/skytale to check the digest independently.
 
-The installer refuses a release whose SHA-384 digest or whose signature
-against the Skytale release key does not match, and the release's
-`build_auditable.sh` rebuilds the binary from published source to check
-the digest independently. It lists the agent hosts it will configure
-(Claude Code, Cursor, Codex, Claude Desktop, OpenClaw through
-`openclaw mcp set`) before writing anything, and copies this skill beside
-each.
+Then register the MCP server with the agent host, which needs the user's
+yes like any configuration change:
+
+- OpenClaw: `openclaw mcp set skytale '{"command":"skytale","args":[]}'`
+- Claude Code: `claude mcp add skytale -- skytale`
+- Any other host: the stdio command `skytale`.
+
+Until the server is registered, the same searches run from the CLI:
+`skytale search <lockfile>`.
 
 That privacy only holds if you keep it. Never paste a dependency list,
 lockfile, finding or advisory id into any other service to "look it up":
@@ -82,8 +90,7 @@ fetches of advisory URLs tell that site what you are running.
 
 ## The tools
 
-The MCP server is `skytale` (installed by `install.sh` into Claude Code,
-Cursor, Codex CLI, Claude Desktop and OpenClaw). The same binary is the CLI at
+The MCP server is `skytale`, registered as above. The same binary is the CLI at
 `~/.skytale/bin/skytale`. The server starts in a working directory you do
 not control, so give `dependencies_file` and `code_file` arguments as
 absolute paths.
@@ -98,6 +105,8 @@ absolute paths.
 | `connect` | Checks or refreshes the encrypted session. The first search sets it up on its own; call this only to check status or force a refresh. | Free |
 | `info` | Skytale's own account of what it checks and how the encryption works, plus the vulnerability data a search ran against: the index snapshot id, the advisory pull digest, when the feeds were fetched, and whether the snapshot has a signed record in the public ledger. Static for the session: call it at most once, and only when the report will quote the snapshot line (so the findings are traceable to one dataset) or the user asks about privacy. A yes-or-no question about one pin needs neither. | Free |
 | `get_usage` | The plan, the percent used of the account's credit, when that credit resets or expires, and the link to the account page. It states no amount of money. Call it before a search of hundreds of pins, after a spend note in a reply, or when a report has `error` pins; not before every call. | Free |
+| `signup` | Signs the user up for a free key, with no website visit. Ask the user for their `email` first and get their yes: it is sent to Skytale, which mails them a 6-digit code. | Free |
+| `signup_code` | Finishes the sign-up with the 6-digit `code` from that email, and saves the key on this machine. Restart the Skytale MCP server to use it. | Free |
 
 A handle opens only in the session that issued it, so call `get` and
 `expand` in the same session as the search that returned the finding.

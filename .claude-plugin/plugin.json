@@ -1,12 +1,14 @@
 {
   "name": "skytale",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "Searches lockfiles, SBOMs and source for known vulnerabilities, and the security news about your stack. Every search is FHE-encrypted locally.",
   "author": {"name": "Skytale Labs", "url": "https://skytalelabs.com/?c=cc"},
   "homepage": "https://skytalelabs.com/?c=cc",
   "repository": "https://github.com/skytalelabs/skytale",
   "license": "BUSL-1.1",
   "keywords": ["security", "vulnerability", "sbom", "cve", "osv", "mcp"],
+  "icon": ".claude-plugin/icon.png",
+  "network": {"hosts": ["registry.npmjs.org", "skytalelabs.com", "api.skytalelabs.com"]},
   "mcpServers": {
     "skytale": {
       "command": "npx",

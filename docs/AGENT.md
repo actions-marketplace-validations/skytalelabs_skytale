@@ -23,6 +23,19 @@ Either way the installer checks the release signature before unpacking
 anything. [Install](INSTALL.md) has checking the install, verifying a
 release yourself and uninstalling.
 
+Or add it from your agent's own plugin or extension manager. Skytale
+installs itself the first time it starts, and your agent can sign you
+up for a free key:
+
+| Agent | How |
+|---|---|
+| Claude Code plugin (the MCP server and the skill) | `/plugin marketplace add skytalelabs/skytale`, then `/plugin install skytale@skytale` |
+| Gemini CLI | `gemini extensions install https://github.com/skytalelabs/skytale` |
+| Cursor | [Add Skytale to Cursor](https://cursor.com/en/install-mcp?name=skytale&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInNreXRhbGUiXX0=) |
+| VS Code | [Install Skytale in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=skytale&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22skytale%22%5D%7D) |
+| Kiro | [Add Skytale to Kiro](https://kiro.dev/launch/mcp/add?name=skytale&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22skytale%22%5D%7D) |
+| Any MCP host | `npx -y skytale` as a stdio server |
+
 ## What to ask
 
 The installer adds Skytale as an MCP server to Claude Code, and to
@@ -91,6 +104,8 @@ The other tools:
 | `info` | Nothing. | How the search is kept private, and which snapshot of the advisory data it ran against. |
 | `health` | Nothing. | Whether the service answers, and how fast. |
 | `connect` | Nothing. | The state of the encrypted session; the first search sets it up without being asked. |
+| `signup` | `email`: the user's address, asked for first. | Skytale mails a 6-digit code there. Signing up sends your email and that code. |
+| `signup_code` | `code`: the 6-digit code from the email. | The API key, saved to this machine's Skytale config; restart the MCP server to use it. |
 
 A handle opens only in the session that issued it, so `get` and `expand`
 follow the search that returned the finding.
