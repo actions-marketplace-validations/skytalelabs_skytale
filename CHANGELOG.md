@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.23
+
+- New: finds copied code for fixes that only added or changed a line.
+- Changed: a failed setup download waits before it retries.
+
 ## 0.0.22
 
 - Changed: the Claude Code plugin starts the scanner release it shipped with.

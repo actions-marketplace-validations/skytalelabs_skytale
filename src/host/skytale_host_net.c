@@ -537,7 +537,7 @@ int skytale_host_init(SkytaleHost *h, const EgressPolicyEnv *policy) {
         .compat_too_new = client_install_command(PRODUCT),
         .err = h->err, .snapshot = &h->snapshot, .last_error = h->last_error,
         .last_error_len = sizeof(h->last_error),
-        .snapshot_retry = {SNAPSHOT_HANDSHAKE_ATTEMPTS, &h->backoff, backoff_delay_usleep, NULL},
+        .retry = {SNAPSHOT_HANDSHAKE_ATTEMPTS, &h->backoff, backoff_delay_usleep, NULL},
         .get_authed = get_authed, .get_ctx = h,
         .perform = h->perform, .load_encrypted = load_through_planner,
         .load_ctx = &h->link};

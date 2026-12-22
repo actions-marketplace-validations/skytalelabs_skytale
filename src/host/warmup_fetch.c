@@ -182,7 +182,7 @@ int warmup_fetch_snapshot(WarmupFetch *w) {
     w->rate_limited = 0;
     w->retry_after_s = 0;
     const SnapshotHandshake h = {snapshot_attempt, w, w->last_error, w->err,
-                                 w->snapshot_retry};
+                                 w->retry};
     return snapshot_handshake_run(&h);
 }
 
@@ -267,7 +267,8 @@ int warmup_fetch_download(WarmupFetch *w, const char *warmup_path) {
     if (w->last_error && w->last_error_len) w->last_error[0] = '\0';
 
     WarmupDownload dl = {warmup_fetch_attempt, w, w->err, w->last_error,
-                         w->last_error_len, WARMUP_DOWNLOAD_ATTEMPTS};
+                         w->last_error_len, WARMUP_DOWNLOAD_ATTEMPTS,
+                         w->retry.delay, w->retry.sleep_ms, w->retry.sleep_ctx};
     return warmup_download_run(&dl, part_path, warmup_path, expected_sha);
 }
 

@@ -61,9 +61,9 @@ typedef struct {
     long retry_after_s;
     char *last_error;             /* the transport leaves its reason here */
     size_t last_error_len;
-    /* What a dropped /snapshot gets before the load gives up
-     * (snapshot_handshake.h). A zero value is the single attempt. */
-    SnapshotRetry snapshot_retry;
+    /* The wait and jitter both ladders here retry on -- the /snapshot handshake
+     * (snapshot_handshake.h) and the warmup download. A zero value is one attempt. */
+    SnapshotRetry retry;
 
     /* Collaborators. */
     int (*get_authed)(void *ctx, const char *url, CurlBuf *resp, long timeout);

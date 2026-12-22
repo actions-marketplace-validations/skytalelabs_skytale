@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "backoff_delay.h"
 #include "slow_transfer.h"
 #include "snapshot_body.h"
 
@@ -101,6 +102,11 @@ typedef struct {
     char *last_error;      /* the transport leaves its reason here */
     size_t last_error_len;
     int attempts;
+    /* The wait between attempts, as SnapshotRetry grants it to the /snapshot
+     * ladder. With either of the two NULL the attempts run back-to-back. */
+    BackoffDelay *delay;
+    void (*sleep_ms)(void *ctx, int ms);
+    void *sleep_ctx;
 } WarmupDownload;
 
 #define WARMUP_DOWNLOAD_LABEL "warmup download"
@@ -143,19 +149,29 @@ static inline int warmup_download_attempt(const WarmupDownload *d,
     return 0;
 }
 
+/* Backoff before the next attempt, so a blip has time to clear and a server-side
+ * outage is not hit by every client four times in a row. */
+static inline void warmup_download_wait(const WarmupDownload *d, int attempt) {
+    if (!d->delay || !d->sleep_ms) return;
+    d->sleep_ms(d->sleep_ctx, backoff_delay_ms(d->delay, attempt - 1));
+}
+
 /* Bounded retries, each resuming from the part file. Every failed attempt and
  * the final give-up are reported on the error sink. */
 static inline int warmup_download_run(const WarmupDownload *d,
                                       const char *part_path,
                                       const char *final_path,
                                       const char *expected_sha) {
+    /* No wait follows the last failure. */
     for (int attempt = 1; attempt <= d->attempts; attempt++) {
         if (warmup_download_attempt(d, part_path, final_path, expected_sha) == 0)
             return 0;
-        if (attempt < d->attempts)
+        if (attempt < d->attempts) {
             slow_transfer_report_retry(d->err, WARMUP_DOWNLOAD_LABEL, attempt,
                                        d->attempts, d->last_error,
                                        warmup_part_size(part_path));
+            warmup_download_wait(d, attempt);
+        }
     }
     slow_transfer_report_failed(d->err, WARMUP_DOWNLOAD_LABEL, d->attempts,
                                 d->last_error);
