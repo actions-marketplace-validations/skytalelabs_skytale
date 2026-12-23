@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.25
+
+- Changed: Maintenance and reliability fixes.
+
 ## 0.0.24
 
 - Changed: the search, connect and info tools say they use fully homomorphic encryption.

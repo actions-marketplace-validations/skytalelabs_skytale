@@ -15,11 +15,16 @@ static inline int update_product_allowed(const char *product) {
     return product && strcmp(product, client_product_name(SKYTALE_PRODUCT)) == 0;
 }
 
+/* The printable ASCII range: everything below SPACE and DEL itself is a
+ * control byte. */
+#define ASCII_SPACE 0x20
+#define ASCII_DEL 0x7f
+
 /* An absolute path that cannot leave its single quotes. */
 static inline int update_dir_allowed(const char *dir) {
     if (!dir || dir[0] != '/') return 0;
     for (const unsigned char *p = (const unsigned char *)dir; *p; p++)
-        if (*p == '\'' || *p < 0x20 || *p == 0x7f) return 0;
+        if (*p == '\'' || *p < ASCII_SPACE || *p == ASCII_DEL) return 0;
     return 1;
 }
 
