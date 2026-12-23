@@ -1,7 +1,7 @@
 {
   "name": "skytale",
-  "version": "0.0.23",
-  "description": "Searches lockfiles, SBOMs and source for known vulnerabilities, and the security news about your stack. Every search is FHE-encrypted locally.",
+  "version": "0.0.24",
+  "description": "Searches lockfiles, SBOMs and source for known vulnerabilities across hundreds of sources, and the security news about your stack. Every search is FHE-encrypted locally. Free tier included.",
   "mcpServers": {
     "skytale": {
       "command": "npx",

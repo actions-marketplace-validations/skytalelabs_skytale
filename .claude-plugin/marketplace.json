@@ -6,7 +6,7 @@
     {
       "name": "skytale",
       "source": "./",
-      "description": "Searches lockfiles, SBOMs and source for known vulnerabilities, and the security news about your stack. Every search is FHE-encrypted locally."
+      "description": "Searches lockfiles, SBOMs and source for known vulnerabilities across hundreds of sources, and the security news about your stack. Every search is FHE-encrypted locally. Free tier included."
     }
   ]
 }

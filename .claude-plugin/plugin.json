@@ -1,7 +1,7 @@
 {
   "name": "skytale",
-  "version": "0.0.23",
-  "description": "Searches lockfiles, SBOMs and source for known vulnerabilities, and the security news about your stack. Every search is FHE-encrypted locally.",
+  "version": "0.0.24",
+  "description": "Searches lockfiles, SBOMs and source for known vulnerabilities across hundreds of sources, and the security news about your stack. Every search is FHE-encrypted locally. Free tier included.",
   "author": {"name": "Skytale Labs", "url": "https://skytalelabs.com/?c=cc"},
   "homepage": "https://skytalelabs.com/?c=cc",
   "repository": "https://github.com/skytalelabs/skytale",
@@ -11,7 +11,7 @@
   "mcpServers": {
     "skytale": {
       "command": "npx",
-      "args": ["-y", "skytale@0.0.23"]
+      "args": ["-y", "skytale@0.0.24"]
     }
   }
 }

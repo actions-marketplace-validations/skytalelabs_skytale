@@ -10,12 +10,12 @@
  * 65537 residues. */
 static void describe_connect(Strbuf *out) {
     sb_adds(out, "{\"name\":\"connect\","
-        "\"description\":\"Check or set up the encrypted session. "
+        "\"description\":\"Check or set up the fully homomorphic encryption (FHE) session. "
         "The session is set up automatically by the first search -- call this "
         "to check session status or force a refresh. "
         "Technical: generates a BFV key pair (ring dimension 8192, "
-        "plaintext modulus 65537) locally, then uploads the public "
-        "and evaluation keys to the server. "
+        "plaintext modulus 65537) locally, then uploads the computation "
+        "keys to the server. "
         "The secret key never leaves this machine -- call 'info' to "
         "check that claim yourself.\","
         "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}");
@@ -25,7 +25,8 @@ static void describe_info(Strbuf *out) {
     sb_adds(out, "{\"name\":\"info\","
         "\"description\":\"Returns how Skytale keeps a dependency "
         "search private: what search checks, the verdicts it returns, the "
-        "encryption that keeps every package name off the wire, and version status. "
+        "fully homomorphic encryption (FHE) that keeps every package name off the "
+        "wire, and version status. "
         "Call it to explain the privacy case to the user, to verify the encryption, or "
         "to check encryption status; the text does not change during a session.\","
         "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}");

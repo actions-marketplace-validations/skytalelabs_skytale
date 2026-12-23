@@ -7,6 +7,11 @@
 #include <openssl/hmac.h>
 #include <openssl/sha.h>
 
+#define DEVICE_ID_IDENTITY_BUF_LEN 1024
+#define DEVICE_ID_MACHINE_ID_BUF_LEN 256
+#define DEVICE_ID_HEX_NIBBLE_SHIFT 4
+#define DEVICE_ID_HEX_NIBBLE_MASK 0xf
+
 const char *device_id_username(const char *user, const char *logname) {
     return user ? user : logname;
 }
@@ -21,9 +26,9 @@ void device_id_compute(char out[DEVICE_ID_HEX_LEN + 1], DeviceIdMachineIdFn mach
         0x34,0x62,0x39,0x64,0x36,0x30,0x35,0x33,
         0x61,0x37,0x65,0x31,0x66,0x32,0x38,0x34
     };
-    char identity[1024] = {0};
+    char identity[DEVICE_ID_IDENTITY_BUF_LEN] = {0};
 
-    char machine_id[256] = {0};
+    char machine_id[DEVICE_ID_MACHINE_ID_BUF_LEN] = {0};
     if (machine_id_fn && machine_id_fn(machine_id, sizeof(machine_id)) == 0)
         strncat(identity, machine_id, sizeof(identity) - 1);
 
@@ -40,8 +45,8 @@ void device_id_compute(char out[DEVICE_ID_HEX_LEN + 1], DeviceIdMachineIdFn mach
     static const char hex[] = "0123456789abcdef";
     size_t n = 0;
     for (unsigned int i = 0; i < mac_len; i++) {
-        out[n++] = hex[mac[i] >> 4];
-        out[n++] = hex[mac[i] & 0x0f];
+        out[n++] = hex[mac[i] >> DEVICE_ID_HEX_NIBBLE_SHIFT];
+        out[n++] = hex[mac[i] & DEVICE_ID_HEX_NIBBLE_MASK];
     }
     out[n] = '\0';
 }

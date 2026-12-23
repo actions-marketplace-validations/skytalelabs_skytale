@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.24
+
+- Changed: the search, connect and info tools say they use fully homomorphic encryption.
+
 ## 0.0.23
 
 - New: finds copied code for fixes that only added or changed a line.
