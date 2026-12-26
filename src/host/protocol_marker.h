@@ -10,8 +10,11 @@
 #include "atomic_io.h"
 #include "version.h"
 
+#define PROTOCOL_MARKER_PATH_MAX 600
+#define PROTOCOL_MARKER_MAJOR_TEXT_LEN 16
+
 static inline int read_stored_protocol(const char *data_dir, int *out_major) {
-    char path[600];
+    char path[PROTOCOL_MARKER_PATH_MAX];
     snprintf(path, sizeof(path), "%s/protocol", data_dir);
     FILE *f = fopen(path, "r");
     if (!f) return 0;
@@ -27,9 +30,9 @@ static inline int last_seen_protocol_major(const char *data_dir) {
 }
 
 static inline void write_stored_protocol(const char *data_dir) {
-    char text[16];
+    char text[PROTOCOL_MARKER_MAJOR_TEXT_LEN];
     int n = snprintf(text, sizeof(text), "%d", SKYTALE_PROTOCOL_FMT_MAJOR);
-    char path[600];
+    char path[PROTOCOL_MARKER_PATH_MAX];
     snprintf(path, sizeof(path), "%s/protocol", data_dir);
     atomic_write(path, text, (size_t)n);
 }

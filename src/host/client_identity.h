@@ -9,16 +9,19 @@
 
 /* Room for a directory path. */
 #define CLIENT_DIR_CAP 512
+#define CLIENT_API_KEY_CAP 512
+#define CLIENT_SERVER_URL_CAP 512
+#define CLIENT_UUID_CAP 128
 
 typedef struct {
-    char api_key[512];
-    char server_url[512];
+    char api_key[CLIENT_API_KEY_CAP];
+    char server_url[CLIENT_SERVER_URL_CAP];
     char data_dir[CLIENT_DIR_CAP];
     /* Where the secret key and the install id live: data_dir, until an index moves that. */
     char key_dir[CLIENT_DIR_CAP];
     /* The index this identity's requests name; NULL names the egress policy's pinned one. */
     const char *index;
-    char uuid[128];
+    char uuid[CLIENT_UUID_CAP];
     char keys_hash[KEYS_HASH_HEX_LEN + 1];
     /* When this process may upload computation keys again. */
     KeysUpload key_upload;

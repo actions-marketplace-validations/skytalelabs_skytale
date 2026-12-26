@@ -1,6 +1,6 @@
 {
   "name": "skytale",
-  "version": "0.0.25",
+  "version": "0.0.26",
   "description": "Searches lockfiles, SBOMs and source for known vulnerabilities across hundreds of sources, and the security news about your stack. Every search is FHE-encrypted locally. Free tier included.",
   "mcpServers": {
     "skytale": {

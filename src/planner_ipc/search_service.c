@@ -37,6 +37,12 @@ static void release(SearchService *s, SearchSlot *slot) {
     memset(slot, 0, sizeof(*slot));
 }
 
+void search_service_free(SearchService *s) {
+    if (!s) return;
+    for (int i = 0; i < SEARCH_SERVICE_SLOTS; i++)
+        if (s->slots[i].active) release(s, &s->slots[i]);
+    free(s);
+}
 
 /* Finish the search with no transfer behind it. */
 static void finish(SearchSlot *slot, uint8_t status, const char *why) {

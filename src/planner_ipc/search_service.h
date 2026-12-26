@@ -55,6 +55,7 @@ typedef struct {
 typedef struct SearchService SearchService;
 
 SearchService *search_service_new(const SearchServiceDeps *deps);
+void search_service_free(SearchService *s);
 
 /* Encrypt and send a selector of `sel_len` values (VEC_LEN, else it is refused).
  * 0 when accepted (answered via search_service_poll), -1 when all slots are busy,

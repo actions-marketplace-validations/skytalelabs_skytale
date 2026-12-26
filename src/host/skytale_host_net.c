@@ -597,6 +597,8 @@ SkytaleHost *skytale_host_news(SkytaleHost *h) {
 void skytale_host_news_stop(SkytaleHost *h) {
     if (!h->news) return;
     planner_link_stop(&h->news->link);
+    egress_multi_close(h->news->multi);
+    search_service_free(h->news->searches);
     free(h->news);
     h->news = NULL;
 }

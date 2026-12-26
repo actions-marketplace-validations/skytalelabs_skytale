@@ -1,6 +1,6 @@
 {
   "name": "skytale",
-  "version": "0.0.25",
+  "version": "0.0.26",
   "description": "Searches lockfiles, SBOMs and source for known vulnerabilities across hundreds of sources, and the security news about your stack. Every search is FHE-encrypted locally. Free tier included.",
   "author": {"name": "Skytale Labs", "url": "https://skytalelabs.com/?c=cc"},
   "homepage": "https://skytalelabs.com/?c=cc",
@@ -11,7 +11,7 @@
   "mcpServers": {
     "skytale": {
       "command": "npx",
-      "args": ["-y", "skytale@0.0.25"]
+      "args": ["-y", "skytale@0.0.26"]
     }
   }
 }
