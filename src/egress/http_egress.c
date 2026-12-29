@@ -188,8 +188,32 @@ size_t egress_write_cb(void *ptr, size_t size, size_t nmemb, void *userp) {
     return total;
 }
 
-void egress_global_init(void) { curl_global_init(CURL_GLOBAL_DEFAULT); }
-void egress_global_cleanup(void) { curl_global_cleanup(); }
+/* The one process-wide connection and TLS-session cache, attached to every
+ * handle so the snapshot GET, a key upload and the first search share one
+ * TCP and TLS session instead of handshaking three times. */
+static CURLSH **egress_share(void) {
+    static CURLSH *share = NULL;
+    return &share;
+}
+
+/* curl_share_init returns NULL only out of memory, and every share entry
+ * point rejects a NULL handle, so the no-share fallback needs no branch. */
+void egress_global_init(void) {
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+    CURLSH **share = egress_share();
+    *share = curl_share_init();
+    /* Egress is single-threaded (the client's one thread reads planner
+     * frames), so the share needs no lock callbacks. */
+    curl_share_setopt(*share, CURLSHOPT_SHARE, CURL_LOCK_DATA_CONNECT);
+    curl_share_setopt(*share, CURLSHOPT_SHARE, CURL_LOCK_DATA_SSL_SESSION);
+}
+
+void egress_global_cleanup(void) {
+    CURLSH **share = egress_share();
+    curl_share_cleanup(*share);
+    *share = NULL;
+    curl_global_cleanup();
+}
 const char *egress_strerror(CURLcode rc) { return curl_easy_strerror(rc); }
 
 /* OpenSSL 3.2 is the first release that can name the group a handshake
@@ -262,6 +286,9 @@ static int egress_tls_admit(EgressPins *pins, CURL *c) {
 /* TLS verification is explicit, since libcurl's defaults vary by build.
  * LOW_SPEED_* aborts only a stalled transfer, so a slow link still finishes. */
 void egress_set_common_opts(CURL *c) {
+    /* Here rather than at handle creation: egress_conn_perform resets its
+     * handle before every transfer, which drops the share. */
+    curl_easy_setopt(c, CURLOPT_SHARE, *egress_share());
     curl_easy_setopt(c, CURLOPT_USERAGENT, EGRESS_USER_AGENT);
     curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 5L);
     curl_easy_setopt(c, CURLOPT_TCP_NODELAY, 1L);
